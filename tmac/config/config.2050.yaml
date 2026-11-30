@@ -1,0 +1,99 @@
+# Technology marginal abatement costs for planning year 2050.
+# The reference keeps the default PyPSA CO2 budget, a fraction of 1990.
+# The priced reference and the seven exclusions have no CO2 constraint.
+# Their carbon price is written here after the reference has been solved.
+# Costs, demand, weather and the network stay fixed across the nine runs.
+# Nuclear may expand above today's fleet. The nuclear exclusion freezes that.
+# Technology costs come from the 2050 technology-data file.
+#   pixi run tmac-year year=2050
+foresight: overnight
+planning_horizons:
+- 2050
+countries:
+- AT
+- BE
+- BG
+- CZ
+- DE
+- DK
+- EE
+- ES
+- FI
+- FR
+- GR
+- HR
+- HU
+- IT
+- LT
+- LU
+- LV
+- NL
+- PL
+- PT
+- RO
+- SE
+- SI
+- SK
+snapshots:
+  start: 2013-01-01 00:00
+  end: 2013-12-31 23:00
+costs:
+  year: 2050
+  emission_prices:
+    enable: false
+    co2: 0.0
+sector:
+  conventional_generation:
+    OCGT: gas
+    CCGT: gas
+    coal: coal
+    oil: oil
+atlite:
+  default_cutout: europe-2013-sarah3-era5
+clustering:
+  mode: administrative
+  administrative:
+    level: 0
+  temporal:
+    averaging: 6h
+    segmentation: false
+    representative: false
+solving:
+  options:
+    noisy_costs: false
+    load_shedding:
+      enable: true
+    model_kwargs:
+      solver_dir: resources/tmac/solver-tmp
+  solver_options:
+    gurobi-default:
+      threads: 8
+electricity:
+  extendable_carriers:
+    Generator:
+    - solar
+    - solar-hsat
+    - onwind
+    - offwind-ac
+    - offwind-dc
+    - offwind-float
+    - OCGT
+    - CCGT
+    - nuclear
+tmac:
+  enable: true
+  co2_price: null
+  exclude: null
+data:
+  costs:
+    source: archive
+    version: v0.16.0
+run:
+  prefix: tmac
+  name: all
+  scenarios:
+    enable: true
+    file: tmac/scenarios/2050.yaml
+  shared_resources:
+    policy: base
+  default_target_rule: all

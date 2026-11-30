@@ -8,12 +8,13 @@ PyPSA-Eur builds collection targets from the top-level ``planning_horizons``,
 and a scenario is not allowed to change that list. Each year is therefore its
 own workflow. Demand and the sector pathway follow that planning year.
 Weather, fuel prices, technology costs and efficiencies are taken from the
-2025 cost file in every year. Resolution is shared inside a year. BAU demand, generation and fuel supply follow the
-country sheets. The mitigation runs keep the PyPSA-Eur demand pathway.
+2025 cost file in every year. Resolution is shared inside a year. Every
+scenario uses the EU reference demand. BAU keeps the PyPSA fleet, including
+today's plants, and cannot invest. The mitigation runs use that same demand
+and may invest.
 
-BAU has no extra CO2 cap. Its power capacities are fixed to the EU Reference
-Scenario 2020 when the network is solved. The six mitigation runs may invest,
-and their caps are fractions of that year's BAU emissions:
+BAU has no extra CO2 cap. Mitigation caps are fractions of that year's BAU
+emissions:
 
     E_{y,r} = E_{y,BAU} * (1 - r)
 
@@ -56,9 +57,10 @@ from macc.export_pathways import export_pathways  # noqa: E402
 
 CONFIG_TEMPLATE = """\
 # Overnight MACC for planning year {year}.
-# Demand and the sector pathway come from config/config.default.yaml.
+# Every scenario uses the EU reference demand and today's industry.
 # Technology costs and efficiencies come from the 2025 cost file. Weather stays {weather_year}.
-# BAU is solved first. Its emissions set the CO2 caps of MACC_1..MACC_6.
+# BAU freezes the existing PyPSA fleet. Mitigation may invest.
+# BAU is solved first. Its emissions set the CO2 caps of MACC_2..MACC_6.
 #   pixi run macc-year year={year}
 foresight: overnight
 planning_horizons:
@@ -143,18 +145,16 @@ def scenario_entry(reduction: float, upper=None) -> dict:
             "lower": None,
         },
         "macc": {"bau": abs(reduction) < 1e-9},
-    }
-    # BAU keeps today's industry and an oil-only maritime fuel. The mitigation
-    # runs keep the default year path for both. These settings must be year
-    # maps: the config schema rejects a single number.
-    if abs(reduction) < 1e-9:
-        entry["industry"] = {"sector_ratios_fraction_future": _every_year(0)}
-        entry["sector"] = {
+        # Today's industry and oil-only shipping, in BAU and in every
+        # mitigation run. The schema requires a year map, not a scalar.
+        "industry": {"sector_ratios_fraction_future": _every_year(0)},
+        "sector": {
             "shipping_oil_share": _every_year(1),
             "shipping_methanol_share": _every_year(0),
             "shipping_hydrogen_share": _every_year(0),
             "shipping_lng_share": _every_year(0),
-        }
+        },
+    }
     return entry
 
 

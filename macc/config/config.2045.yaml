@@ -1,7 +1,8 @@
 # Overnight MACC for planning year 2045.
-# Demand and the sector pathway come from config/config.default.yaml.
+# Every scenario uses the EU reference demand and today's industry.
 # Technology costs and efficiencies come from the 2025 cost file. Weather stays 2013.
-# BAU is solved first. Its emissions set the CO2 caps of MACC_1..MACC_6.
+# BAU freezes the existing PyPSA fleet. Mitigation may invest.
+# BAU is solved first. Its emissions set the CO2 caps of MACC_2..MACC_6.
 #   pixi run macc-year year=2045
 foresight: overnight
 planning_horizons:

@@ -21,10 +21,9 @@ DEFAULT_CONFIG = ROOT / "config" / "config.default.yaml"
 
 YEARS = [2025, 2030, 2035, 2040, 2045, 2050]
 # Reduction from that year's BAU emissions. BAU has no extra CO2 cap.
-# MACC_1 is a 10% cut, MACC_6 is a 100% cut.
+# MACC_2 is a 20% cut, MACC_6 is a 100% cut. The 10% step is not used.
 STEPS = (
     ("BAU", 0.0),
-    ("MACC_1", 0.1),
     ("MACC_2", 0.2),
     ("MACC_3", 0.4),
     ("MACC_4", 0.6),

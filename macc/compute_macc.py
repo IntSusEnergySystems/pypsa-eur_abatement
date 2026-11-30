@@ -27,6 +27,7 @@ if __package__ in {None, ""}:
 
 from macc.common import (  # noqa: E402
     RESULTS_DIR,
+    STEPS,
     marginal_abatement_cost,
 )
 
@@ -41,7 +42,10 @@ SUMMARY_COLUMNS = [
 def _curve(summary: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for year, group in summary.groupby("year", sort=True):
-        ordered = group.sort_values("remaining_fraction", ascending=False)
+        labels = {label for label, _reduction in STEPS}
+        ordered = group.loc[
+            group["scenario"].str.split("-").str[-1].isin(labels)
+        ].sort_values("remaining_fraction", ascending=False)
         reference = ordered.iloc[0]
         if not str(reference["scenario"]).endswith("-BAU"):
             raise SystemExit(f"{year} is missing its BAU scenario in the summary.")

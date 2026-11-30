@@ -1,0 +1,65 @@
+2030-REF: {}
+2030-PRICE:
+  co2_budget:
+    upper: null
+    lower: null
+  tmac:
+    enable: true
+    co2_price: 87.87162497978368
+    exclude: null
+2030-NO-SOLAR:
+  co2_budget:
+    upper: null
+    lower: null
+  tmac:
+    enable: true
+    co2_price: 87.87162497978368
+    exclude: solar
+2030-NO-ONWIND:
+  co2_budget:
+    upper: null
+    lower: null
+  tmac:
+    enable: true
+    co2_price: 87.87162497978368
+    exclude: onwind
+2030-NO-OFFWIND:
+  co2_budget:
+    upper: null
+    lower: null
+  tmac:
+    enable: true
+    co2_price: 87.87162497978368
+    exclude: offwind
+2030-NO-NUCLEAR:
+  co2_budget:
+    upper: null
+    lower: null
+  tmac:
+    enable: true
+    co2_price: 87.87162497978368
+    exclude: nuclear
+2030-NO-BATTERIES:
+  co2_budget:
+    upper: null
+    lower: null
+  tmac:
+    enable: true
+    co2_price: 87.87162497978368
+    exclude: batteries
+2030-NO-ELECTROLYSIS:
+  co2_budget:
+    upper: null
+    lower: null
+  tmac:
+    enable: true
+    co2_price: 87.87162497978368
+    exclude: electrolysis
+2030-NO-RENOVATION:
+  co2_budget:
+    upper: null
+    lower: null
+  tmac:
+    enable: true
+    co2_price: 87.87162497978368
+    exclude: renovation

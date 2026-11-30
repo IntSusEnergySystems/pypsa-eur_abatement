@@ -45,6 +45,7 @@ update-dags = """
 """
 
 macc = "python -m macc.run_scenarios"
+tmac = "python -m tmac.run"
 
 sync-locks = """
     pixi install -e default && \
@@ -55,6 +56,10 @@ sync-locks = """
 
 [tasks.macc-year]
 cmd = "python -m macc.run_scenarios --year {{ year }}"
+args = ["year"]
+
+[tasks.tmac-year]
+cmd = "python -m tmac.run --year {{ year }}"
 args = ["year"]
 
 [dependencies]

@@ -1,0 +1,65 @@
+2035-REF: {}
+2035-PRICE:
+  co2_budget:
+    upper: null
+    lower: null
+  tmac:
+    enable: true
+    co2_price: 430.02529575988615
+    exclude: null
+2035-NO-SOLAR:
+  co2_budget:
+    upper: null
+    lower: null
+  tmac:
+    enable: true
+    co2_price: 430.02529575988615
+    exclude: solar
+2035-NO-ONWIND:
+  co2_budget:
+    upper: null
+    lower: null
+  tmac:
+    enable: true
+    co2_price: 430.02529575988615
+    exclude: onwind
+2035-NO-OFFWIND:
+  co2_budget:
+    upper: null
+    lower: null
+  tmac:
+    enable: true
+    co2_price: 430.02529575988615
+    exclude: offwind
+2035-NO-NUCLEAR:
+  co2_budget:
+    upper: null
+    lower: null
+  tmac:
+    enable: true
+    co2_price: 430.02529575988615
+    exclude: nuclear
+2035-NO-BATTERIES:
+  co2_budget:
+    upper: null
+    lower: null
+  tmac:
+    enable: true
+    co2_price: 430.02529575988615
+    exclude: batteries
+2035-NO-ELECTROLYSIS:
+  co2_budget:
+    upper: null
+    lower: null
+  tmac:
+    enable: true
+    co2_price: 430.02529575988615
+    exclude: electrolysis
+2035-NO-RENOVATION:
+  co2_budget:
+    upper: null
+    lower: null
+  tmac:
+    enable: true
+    co2_price: 430.02529575988615
+    exclude: renovation

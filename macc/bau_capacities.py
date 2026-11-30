@@ -2,12 +2,12 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""BAU power capacities from the EU Reference Scenario 2020 workbook.
+"""Freeze the BAU fleet at the capacity already on the network.
 
-The BAU solve keeps the reference fleet and cannot add the investments that
-the mitigation scenarios are free to choose. Capacities are net installed
-power in the ``*_B`` country sheets, in MW. A link's ``p_nom`` is fuel input,
-so its electric capacity is ``p_nom * efficiency``.
+The EU reference workbook is not copied onto the plants. Today's PyPSA
+capacities stay, including the existing fleet set before this step, and no
+further investment is allowed. A link's ``p_nom`` is fuel input, so its
+electric capacity is ``p_nom * efficiency``.
 """
 
 from __future__ import annotations
@@ -312,16 +312,7 @@ def _relax_forced_fuel(network) -> None:
 
 
 def apply_bau_capacities(network, year: int) -> None:
-    """Fix the solved fleet to the reference capacities and stop further investment."""
-    capacities = load_capacities(year)
-    capacities = capacities.loc[capacities["country"].isin(COUNTRIES)]
-    missing = []
-    for row in capacities.itertuples(index=False):
-        if row.country not in set(network.buses.country):
-            continue
-        found = _assign_plant(network, row.country, row.plant, float(row.capacity_mw))
-        if not found and float(row.capacity_mw) > 1.0:
-            missing.append(f"{row.country} {row.plant} {row.capacity_mw:.0f} MW")
+    """Stop new investment and leave the capacity already on the network."""
     for table_name, nominal, extendable in (
         ("generators", "p_nom", "p_nom_extendable"),
         ("links", "p_nom", "p_nom_extendable"),
@@ -332,13 +323,8 @@ def apply_bau_capacities(network, year: int) -> None:
         table = getattr(network, table_name, None)
         if table is not None and not table.empty:
             _freeze_extendable(table, nominal, extendable)
-    if missing:
-        LOGGER.warning(
-            "BAU capacities with no matching component: %s",
-            "; ".join(missing),
-        )
     _relax_forced_fuel(network)
-    LOGGER.info("Applied EU Reference Scenario %s capacities to the BAU network.", year)
+    LOGGER.info("Froze the %s BAU fleet at existing capacity.", year)
 
 
 def main() -> None:

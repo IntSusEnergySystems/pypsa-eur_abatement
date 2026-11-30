@@ -1275,6 +1275,21 @@ def extra_functionality(
     else:
         add_co2_atmosphere_constraint(n, snapshots)
 
+    from tmac.price import add_co2_price, configured_co2_price
+
+    co2_price = configured_co2_price(config)
+    if co2_price is not None:
+        has_cap = (
+            not n.global_constraints.empty
+            and (n.global_constraints.type == "co2_atmosphere").any()
+        )
+        if has_cap:
+            logger.warning(
+                "A TMAC CO2 price is set together with a CO2 constraint. "
+                "Priced runs should remove the constraint."
+            )
+        add_co2_price(n, co2_price, snapshots)
+
     egs = config["sector"]["enhanced_geothermal"]
     if egs["enable"] and egs["flexible"]:
         add_flexible_egs_constraint(n)
@@ -1502,16 +1517,35 @@ if __name__ == "__main__":
         rolling_horizon=cf_solving["rolling_horizon"],
     )
 
-    from macc.transmission import apply_existing_transmission
+    study = snakemake.config.get("macc", {}).get("enable") or (
+        snakemake.config.get("tmac") or {}
+    ).get("enable")
+    if study:
+        from macc.existing_gas import apply_existing_gas
 
-    apply_existing_transmission(n)
+        apply_existing_gas(n, int(str(planning_horizons)))
 
-    if snakemake.config.get("macc", {}).get("bau"):
-        from macc.bau_capacities import apply_bau_capacities
+    if snakemake.config.get("macc", {}).get("enable"):
+        from macc.transmission import apply_existing_transmission
+
+        apply_existing_transmission(n)
+
+    tmac_cfg = snakemake.config.get("tmac") or {}
+    if tmac_cfg.get("enable"):
+        from tmac.exclude import allow_nuclear_expansion, exclude_technology
+
+        allow_nuclear_expansion(n)
+        if tmac_cfg.get("exclude"):
+            exclude_technology(n, tmac_cfg["exclude"])
+
+    if snakemake.config.get("macc", {}).get("enable"):
         from macc.bau_pathway import apply_bau_pathway
 
         year = int(str(planning_horizons))
-        apply_bau_capacities(n, year)
+        if snakemake.config.get("macc", {}).get("bau"):
+            from macc.bau_capacities import apply_bau_capacities
+
+            apply_bau_capacities(n, year)
         apply_bau_pathway(n, year)
 
     # Determine solve mode

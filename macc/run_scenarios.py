@@ -8,7 +8,8 @@ For each planning year the order is:
 
 1. ``pixi run snakemake`` for ``{year}-BAU``, including PyPSA post-processing.
 2. Read that BAU and write the absolute CO2 caps.
-3. ``pixi run snakemake`` for ``{year}-MACC_1`` through ``{year}-MACC_6``.
+3. ``pixi run snakemake`` for ``{year}-MACC_2`` through ``{year}-MACC_6``.
+   They use the same EU reference demand as BAU and may invest.
 4. After every scenario, refresh the study figures in ``macc/postprocessing``.
    The EU reference and BAU are drawn as soon as that year's BAU exists.
    Each finished mitigation scenario adds a bar. A run costing more than

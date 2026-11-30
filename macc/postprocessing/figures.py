@@ -34,7 +34,6 @@ from macc.postprocessing.reference import (
 SERIES_COLORS = {
     "EU": "#bdbdbd",
     "BAU": "#4d4d4d",
-    "MACC_1": "#9ecae1",
     "MACC_2": "#6baed6",
     "MACC_3": "#4292c6",
     "MACC_4": "#2171b5",

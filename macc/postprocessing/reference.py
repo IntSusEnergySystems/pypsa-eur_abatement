@@ -85,11 +85,10 @@ COMPARISON_COMPONENTS = {
         ("links", "urban central gas CHP CC", False),
     ],
 }
-SERIES_ORDER = ("EU", "BAU", "MACC_1", "MACC_2", "MACC_3", "MACC_4", "MACC_5", "MACC_6")
+SERIES_ORDER = ("EU", "BAU", "MACC_2", "MACC_3", "MACC_4", "MACC_5", "MACC_6")
 SERIES_LABELS = {
     "EU": "EU reference",
     "BAU": "BAU",
-    "MACC_1": "MACC 1 (10% CO2 cap decrease vs BAU)",
     "MACC_2": "MACC 2 (20% CO2 cap decrease vs BAU)",
     "MACC_3": "MACC 3 (40% CO2 cap decrease vs BAU)",
     "MACC_4": "MACC 4 (60% CO2 cap decrease vs BAU)",

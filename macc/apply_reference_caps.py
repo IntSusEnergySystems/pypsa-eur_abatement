@@ -9,7 +9,7 @@ BAU has no extra CO2 cap. Its annual atmosphere-store emissions are
 
     co2_budget.upper = E_y,BAU * (1 - r)
 
-in Gt/year, with ``relative: false``. ``MACC_1`` uses ``r = 0.1``.
+in Gt/year, with ``relative: false``. ``MACC_2`` uses ``r = 0.2``.
 Re-running this script recomputes the caps from the BAU networks.
 """
 
