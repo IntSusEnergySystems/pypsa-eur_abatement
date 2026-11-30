@@ -124,6 +124,9 @@ def write_year_outputs(year: int) -> None:
     table = RESULTS_DIR / f"technology_mac_{year}.csv"
     frame.to_csv(table, index=False)
     write_figures(frame, year, RESULTS_DIR / "figures")
+    from tmac.study_figures import write_year as write_study_figures
+
+    write_study_figures(year)
     print(f"Wrote {table}.", flush=True)
 
 

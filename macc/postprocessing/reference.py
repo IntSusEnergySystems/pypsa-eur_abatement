@@ -99,18 +99,37 @@ SERIES_LABELS = {
 STEP_LABELS = {key: value for key, value in SERIES_LABELS.items() if key != "EU"}
 # A solved run is left out of the plots when it costs more than this multiple of BAU.
 COST_LIMIT = 5.0
+# Each group lists the component carrier code and the display name used by
+# statistics.capex and statistics.opex. A carrier appears as only one of them.
 COST_GROUPS = {
-    "Solar": ["solar", "solar rooftop", "solar-hsat"],
-    "Onshore wind": ["onwind"],
-    "Offshore wind": ["offwind-ac", "offwind-dc", "offwind-float"],
-    "Nuclear": ["nuclear"],
-    "Coal": ["coal", "lignite", "coal CC"],
-    "Gas": ["CCGT", "OCGT", "CCGT CC", "gas", "urban central gas CHP", "urban central gas CHP CC"],
+    "Solar": ["solar", "Solar", "solar rooftop", "solar-hsat"],
+    "Onshore wind": ["onwind", "Onshore Wind"],
+    "Offshore wind": [
+        "offwind-ac",
+        "offwind-dc",
+        "offwind-float",
+        "Offshore Wind (AC)",
+        "Offshore Wind (DC)",
+        "Offshore Wind (Floating)",
+    ],
+    "Nuclear": ["nuclear", "Nuclear"],
+    "Coal": ["coal", "lignite", "Lignite", "coal CC"],
+    "Gas": [
+        "CCGT",
+        "OCGT",
+        "CCGT CC",
+        "Combined-Cycle Gas",
+        "Open-Cycle Gas",
+        "Combined-Cycle Gas CC",
+        "gas",
+        "urban central gas CHP",
+        "urban central gas CHP CC",
+    ],
     "Oil": ["oil", "oil primary"],
-    "Hydro": ["ror", "hydro"],
+    "Hydro": ["ror", "hydro", "Run of River", "Reservoir & Dam"],
     "Biomass": ["urban central solid biomass CHP", "urban central solid biomass CHP CC"],
     "Electrolysis": ["H2 Electrolysis"],
-    "Battery": ["battery", "home battery"],
+    "Battery": ["battery", "Battery Storage", "home battery"],
     "Hydrogen": ["H2 Store", "H2 turbine"],
     "Heat pumps": [
         "rural air heat pump",

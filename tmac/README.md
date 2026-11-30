@@ -138,3 +138,18 @@ highest. A negative cost is drawn below the axis.
 A technology that moves only a few megatonnes can produce a very large ratio
 even when the cost difference is modest. The table's `delta_cost` and
 `delta_emissions_t` columns are the two numbers behind the ratio.
+
+The same post-processing pass writes the study charts used for MACC, with
+the priced system as the baseline and one bar for each exclusion:
+
+- `figure1_supply_{year}.png`: capacity, generation and CO2 for the reference, the priced system and each exclusion.
+- `figure2_consumption_{year}.png`: final energy by sector.
+- `figure3_tmac_shadow_{year}.png`: technology abatement cost and the year's CO2 price.
+- `figure4_technology_{year}.png`: capacity, generation, fuel, storage and cost by scenario.
+- `figure5_investment_{year}.png`: investment change against the priced system.
+- `figure6_system_cost_{year}.png`: annual resource cost of each run.
+- `figure7_technology_macc_{year}.png`: emissions and the investment change against the abatement cost.
+- `figure8_operating_macc_{year}.png`: emissions and the operating-cost change.
+- `figure9_priced_reference_{year}.png`: the constrained reference and the priced system only.
+
+They are written when a year's exclusions finish, into `tmac/results/figures`.
