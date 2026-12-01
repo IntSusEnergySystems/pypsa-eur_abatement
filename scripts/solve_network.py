@@ -1278,6 +1278,10 @@ def extra_functionality(
     from tmac.price import add_co2_price, configured_co2_price
 
     co2_price = configured_co2_price(config)
+    if co2_price is None:
+        from smac.price import configured_co2_price as smac_co2_price
+
+        co2_price = smac_co2_price(config)
     if co2_price is not None:
         has_cap = (
             not n.global_constraints.empty
@@ -1285,7 +1289,7 @@ def extra_functionality(
         )
         if has_cap:
             logger.warning(
-                "A TMAC CO2 price is set together with a CO2 constraint. "
+                "A CO2 price is set together with a CO2 constraint. "
                 "Priced runs should remove the constraint."
             )
         add_co2_price(n, co2_price, snapshots)
@@ -1517,20 +1521,13 @@ if __name__ == "__main__":
         rolling_horizon=cf_solving["rolling_horizon"],
     )
 
-    study = snakemake.config.get("macc", {}).get("enable") or (
-        snakemake.config.get("tmac") or {}
-    ).get("enable")
-    if study:
-        from macc.existing_gas import apply_existing_gas
+    tmac_cfg = snakemake.config.get("tmac") or {}
+    smac_cfg = snakemake.config.get("smac") or {}
+    if tmac_cfg.get("enable") or smac_cfg.get("enable"):
+        from tmac.existing_gas import apply_existing_gas
 
         apply_existing_gas(n, int(str(planning_horizons)))
 
-    if snakemake.config.get("macc", {}).get("enable"):
-        from macc.transmission import apply_existing_transmission
-
-        apply_existing_transmission(n)
-
-    tmac_cfg = snakemake.config.get("tmac") or {}
     if tmac_cfg.get("enable"):
         from tmac.exclude import allow_nuclear_expansion, exclude_technology
 
@@ -1538,15 +1535,16 @@ if __name__ == "__main__":
         if tmac_cfg.get("exclude"):
             exclude_technology(n, tmac_cfg["exclude"])
 
-    if snakemake.config.get("macc", {}).get("enable"):
-        from macc.bau_pathway import apply_bau_pathway
+    if smac_cfg.get("enable"):
+        from tmac.exclude import allow_nuclear_expansion, exclude_technology
 
-        year = int(str(planning_horizons))
-        if snakemake.config.get("macc", {}).get("bau"):
-            from macc.bau_capacities import apply_bau_capacities
-
-            apply_bau_capacities(n, year)
-        apply_bau_pathway(n, year)
+        allow_nuclear_expansion(n)
+        excluded = smac_cfg.get("exclude") or []
+        if isinstance(excluded, str):
+            excluded = [excluded]
+        for name in excluded:
+            if name:
+                exclude_technology(n, name)
 
     # Determine solve mode
     rolling_horizon = cf_solving["rolling_horizon"]

@@ -6,7 +6,7 @@ import pandas as pd
 import pypsa
 import pytest
 
-from macc.existing_gas import apply_existing_gas, existing_gas_capacity
+from tmac.existing_gas import apply_existing_gas, existing_gas_capacity
 
 
 def _inventory(path):
@@ -82,17 +82,6 @@ def test_existing_gas_keeps_each_country_and_retires_closed_plants(tmp_path):
     assert network.links.loc["DEAC OCGT", "p_nom"] == 0
     assert network.links.loc["DEAC coal", "p_nom_min"] == 22500
     assert network.links.loc["DEAC coal", "p_nom_extendable"]
-
-
-def test_bau_freeze_keeps_existing_capacity_and_blocks_investment():
-    from macc.bau_capacities import apply_bau_capacities
-
-    network = _network()
-    network.generators.loc[:, "e_sum_min"] = 0.0
-    apply_bau_capacities(network, 2030)
-    assert network.links.loc["DEAC CCGT", "p_nom"] == 0
-    assert not network.links.loc["DEAC CCGT", "p_nom_extendable"]
-    assert network.links.loc["DEAC CCGT", "p_nom_max"] == 0
 
 
 def test_missing_inventory_is_an_error(tmp_path):

@@ -22,7 +22,15 @@ import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd
 import pypsa
 
-from macc.postprocessing.reference import SERIES_LABELS, scenario_metrics
+from tmac.network_metrics import SERIES_LABELS, scenario_metrics
+from tmac.wedges import (
+    OPEX_COLORS,
+    OPEX_ORDER,
+    WEDGE_COLORS,
+    WEDGE_ORDER,
+    operating_groups as opex_by_group,
+    wedge_name,
+)
 from tmac.common import (
     EXCLUSIONS,
     RESULTS_DIR,
@@ -394,6 +402,392 @@ def _cost_on_mac(frame, summary, year: int, group: str, ylabel: str, filename: s
     _save(figure, filename)
 
 
+def _priced_link_co2(network) -> pd.Series:
+    """Annual CO2 added to the atmosphere by link carrier, in Mt."""
+    weight = network.snapshot_weightings["objective"]
+    years = float(weight.sum()) / 8760.0
+    table = network.links
+    pieces = []
+    for column in [item for item in table.columns if str(item).startswith("bus")]:
+        port = "p" if column == "bus" else "p" + column[3:]
+        flows = getattr(network.links_t, port, None)
+        if flows is None or flows.empty:
+            continue
+        connected = [
+            item
+            for item in table.index[table[column].astype(str).eq("co2 atmosphere")]
+            if item in flows.columns
+        ]
+        if not connected:
+            continue
+        annual = -(flows[connected].mul(weight, axis=0).sum() / years) / 1e6
+        pieces.append(annual.groupby(table.loc[annual.index, "carrier"].astype(str)).sum())
+    if not pieces:
+        return pd.Series(dtype=float)
+    grouped = pd.concat(pieces).groupby(level=0).sum()
+    return grouped.groupby(grouped.index.map(wedge_name)).sum()
+
+
+def _priced_power_generation(network) -> dict[str, float]:
+    """Electricity from the four technologies that share the power-sector CO2 wedge."""
+    weight = network.snapshot_weightings["objective"]
+    years = float(weight.sum()) / 8760.0
+    groups = {
+        "Onshore wind": ("onwind",),
+        "Solar": ("solar", "solar rooftop", "solar-hsat"),
+        "Offshore wind": ("offwind-ac", "offwind-dc", "offwind-float"),
+        "Nuclear": ("nuclear",),
+    }
+    produced = {}
+    table = network.generators
+    for label, carriers in groups.items():
+        names = table.index[table["carrier"].astype(str).isin(carriers)]
+        if len(names) == 0 or years <= 0.0:
+            produced[label] = 0.0
+            continue
+        energy = network.generators_t.p.reindex(columns=names).fillna(0.0).mul(weight, axis=0).sum().sum()
+        produced[label] = float(energy) / years / 1e6
+    return produced
+
+
+def _horizon_wedges(co2: dict[int, pd.Series], generation: dict[int, dict[str, float]], years: list[int]) -> pd.DataFrame:
+    """CO2 reduction from the 2025 priced system, in Mt, by technology."""
+    baseline = co2[2025]
+    rows = []
+    for year in years:
+        if year == 2025:
+            for technology in WEDGE_ORDER:
+                rows.append({"year": year, "technology": technology, "abatement_mt": 0.0})
+            continue
+        change = baseline.subtract(co2[year], fill_value=0.0)
+        power = float(change.pop("Power")) if "Power" in change.index else 0.0
+        extra = {
+            name: max(0.0, generation[year].get(name, 0.0) - generation[2025].get(name, 0.0))
+            for name in ("Onshore wind", "Solar", "Offshore wind", "Nuclear")
+        }
+        extra_total = sum(extra.values())
+        raw = {name: float(change.get(name, 0.0)) for name in WEDGE_ORDER}
+        if extra_total > 0 and power > 0:
+            for name, value in extra.items():
+                raw[name] = raw.get(name, 0.0) + power * value / extra_total
+        else:
+            raw["Other"] = raw.get("Other", 0.0) + power
+        total = sum(raw.values())
+        positive = {name: value for name, value in raw.items() if value > 0.05}
+        positive_total = sum(positive.values())
+        bands = {}
+        if total > 0 and positive_total > 0:
+            if positive_total >= total:
+                bands = {name: value * total / positive_total for name, value in positive.items()}
+            else:
+                bands = dict(positive)
+                bands["Other"] = bands.get("Other", 0.0) + total - positive_total
+        for technology in WEDGE_ORDER:
+            rows.append({"year": year, "technology": technology, "abatement_mt": bands.get(technology, 0.0)})
+    return pd.DataFrame(rows)
+
+
+def figure_priced_macc() -> None:
+    """Emissions of every priced year against the 2025 priced system.
+
+    The abatement-cost charts place a later year at
+    (C_year - C_2025) / (E_2025 - E_year) and leave 2025 undrawn. The shadow-price
+    charts use that year's reference CO2 price. Each pair has one chart for added
+    annual investment and one for the operating-cost change, both versus 2025.
+    """
+    from tmac.common import YEARS
+    from tmac.metrics import annual_co2_tonnes, resource_cost
+
+    solved = [year for year in YEARS if solved_network_path(priced_name(year)).exists()]
+    if 2025 not in solved or len(solved) < 2:
+        print("Leave the priced-horizon chart out: 2025 and a later priced run are required.", flush=True)
+        return
+    rows = []
+    co2 = {}
+    generation = {}
+    operating_groups = {}
+    for year in solved:
+        network = pypsa.Network(solved_network_path(priced_name(year)))
+        operating_groups[year] = opex_by_group(network)
+        rows.append(
+            {
+                "year": year,
+                "emissions": annual_co2_tonnes(network),
+                "cost": resource_cost(network),
+                "investment": float(network.statistics.capex().sum()),
+                "operating": float(network.statistics.opex().sum()),
+            }
+        )
+        co2[year] = _priced_link_co2(network)
+        generation[year] = _priced_power_generation(network)
+        print(f"Read {year}-PRICE for the horizon chart", flush=True)
+    base = next(row for row in rows if row["year"] == 2025)
+    points = []
+    for row in rows:
+        delta_e = float(base["emissions"]) - float(row["emissions"])
+        if row["year"] == 2025 or delta_e == 0.0:
+            mac = 0.0
+        else:
+            mac = (float(row["cost"]) - float(base["cost"])) / delta_e
+        points.append(
+            {
+                "year": row["year"],
+                "mac": mac,
+                "emissions_mt": float(row["emissions"]) / 1e6,
+                "investment_bn": (float(row["investment"]) - float(base["investment"])) / 1e9,
+                "operating_bn": (float(row["operating"]) - float(base["operating"])) / 1e9,
+            }
+        )
+    for row in points:
+        price = _carbon_price(int(row["year"]))
+        row["co2_price"] = 0.0 if price is None else price
+    ordered = pd.DataFrame(points)
+    ordered.to_csv(RESULTS_DIR / "priced_horizon_macc.csv", index=False)
+    base_groups = operating_groups[2025]
+    operating_rows = []
+    for year in solved:
+        for name in OPEX_ORDER:
+            operating_rows.append(
+                {
+                    "year": year,
+                    "technology": name,
+                    "change_bn": (operating_groups[year][name] - base_groups[name]) / 1e9,
+                }
+            )
+    operating_bands = pd.DataFrame(operating_rows)
+    operating_bands.to_csv(RESULTS_DIR / "priced_horizon_operating.csv", index=False)
+    wedges = _horizon_wedges(co2, generation, solved)
+    later = ordered.loc[ordered["year"] != 2025].reset_index(drop=True)
+    baseline_mt = float(ordered.loc[ordered["year"] == 2025, "emissions_mt"].iloc[0])
+    _draw_priced_horizon(
+        later,
+        wedges,
+        later["mac"].tolist(),
+        later["investment_bn"].tolist(),
+        "Marginal abatement cost vs 2025 priced system (EUR/t CO2)",
+        "Priced systems: emissions and added investment vs the 2025 priced system",
+        "Added investment vs 2025",
+        "Added annual investment vs 2025 (billion EUR/year)",
+        "#9b2226",
+        "figure7_priced_horizons.png",
+        WEDGE_COLORS,
+        WEDGE_ORDER,
+        baseline_mt=baseline_mt,
+    )
+    _draw_priced_horizon(
+        ordered,
+        wedges,
+        ordered["co2_price"].tolist(),
+        ordered["investment_bn"].tolist(),
+        "CO2 shadow price (EUR/t)",
+        "Priced systems: emissions and added investment against the CO2 shadow price",
+        "Added investment vs 2025",
+        "Added annual investment vs 2025 (billion EUR/year)",
+        "#9b2226",
+        "figure7_priced_shadow.png",
+        WEDGE_COLORS,
+        WEDGE_ORDER,
+    )
+    _draw_priced_horizon(
+        later,
+        wedges,
+        later["mac"].tolist(),
+        later["operating_bn"].tolist(),
+        "Marginal abatement cost vs 2025 priced system (EUR/t CO2)",
+        "Priced systems: emissions and the operating-cost decrease vs 2025",
+        "Operating cost change vs 2025",
+        "Operating cost change vs 2025 (billion EUR/year)",
+        "#1d4e89",
+        "figure8_priced_horizons.png",
+        OPEX_COLORS,
+        OPEX_ORDER,
+        baseline_mt=baseline_mt,
+        cost_bands=operating_bands,
+    )
+    _draw_priced_horizon(
+        ordered,
+        wedges,
+        ordered["co2_price"].tolist(),
+        ordered["operating_bn"].tolist(),
+        "CO2 shadow price (EUR/t)",
+        "Priced systems: emissions and the operating-cost decrease against the CO2 shadow price",
+        "Operating cost change vs 2025",
+        "Operating cost change vs 2025 (billion EUR/year)",
+        "#1d4e89",
+        "figure8_priced_shadow.png",
+        OPEX_COLORS,
+        OPEX_ORDER,
+        cost_bands=operating_bands,
+    )
+    print(f"Wrote priced-horizon charts in {FIGURE_DIR}.", flush=True)
+
+
+def _draw_priced_horizon(
+    ordered: pd.DataFrame,
+    wedges: pd.DataFrame,
+    horizontal: list[float],
+    values: list[float],
+    xlabel: str,
+    title: str,
+    value_label: str,
+    value_ylabel: str,
+    value_color: str,
+    filename: str,
+    colors: dict[str, str],
+    order: tuple[str, ...],
+    baseline_mt: float | None = None,
+    cost_bands: pd.DataFrame | None = None,
+) -> None:
+    """Emissions and one cost series along one horizontal axis.
+
+    Investment charts fill the emission reduction from 2025. Operating-cost
+    charts instead stack the fuel and variable-cost change on the right axis.
+    """
+    emissions = ordered["emissions_mt"].tolist()
+    ceiling = emissions[0] if baseline_mt is None else baseline_mt
+    labels = [str(int(year)) for year in ordered["year"]]
+    present = [
+        technology
+        for technology in order
+        if float(wedges.loc[wedges["technology"] == technology, "abatement_mt"].max()) > 1
+    ]
+    bands = {}
+    for technology in present:
+        band = []
+        for year in ordered["year"]:
+            chosen = wedges.loc[
+                (wedges["year"] == year) & (wedges["technology"] == technology),
+                "abatement_mt",
+            ]
+            band.append(float(chosen.iloc[0]) if len(chosen) else 0.0)
+        bands[technology] = band
+    stretches = []
+    start = 0
+    for index in range(1, len(horizontal)):
+        if horizontal[index] + 1e-6 < horizontal[index - 1]:
+            stretches.append((start, index))
+            start = index
+    stretches.append((start, len(horizontal)))
+    figure, axis = plt.subplots(figsize=(11, 6.6))
+    labelled = set()
+    if cost_bands is None:
+        for start, stop in stretches:
+            if stop - start < 2:
+                continue
+            top = [ceiling] * (stop - start)
+            xs = horizontal[start:stop]
+            for technology in present:
+                band = bands[technology][start:stop]
+                bottom = [top[index] - band[index] for index in range(len(xs))]
+                axis.fill_between(
+                    xs,
+                    bottom,
+                    top,
+                    color=colors[technology],
+                    label=technology if technology not in labelled else None,
+                    linewidth=0.4,
+                    edgecolor="white",
+                )
+                labelled.add(technology)
+                top = bottom
+    axis.plot(horizontal, emissions, color="black", linewidth=1.1, marker="o", markersize=4.5, zorder=4)
+    for index, label in enumerate(labels):
+        at_end = index == len(labels) - 1
+        axis.annotate(
+            label,
+            (horizontal[index], emissions[index]),
+            textcoords="offset points",
+            xytext=(-8, 8) if at_end else (4, 6),
+            ha="right" if at_end else "left",
+            fontsize=8,
+        )
+    axis.set_xlabel(xlabel)
+    axis.set_ylabel("Total CO2 emissions (Mt/year)")
+    axis.set_xlim(left=min(0.0, min(horizontal)))
+    axis.grid(True, linewidth=0.3)
+    cost_axis = axis.twinx()
+    if cost_bands is not None:
+        chosen = [
+            technology
+            for technology in order
+            if float(cost_bands.loc[cost_bands["technology"] == technology, "change_bn"].abs().max()) > 0.5
+        ]
+        series = {}
+        for technology in chosen:
+            band = []
+            for year in ordered["year"]:
+                match = cost_bands.loc[
+                    (cost_bands["year"] == year) & (cost_bands["technology"] == technology),
+                    "change_bn",
+                ]
+                band.append(float(match.iloc[0]) if len(match) else 0.0)
+            series[technology] = band
+        for start, stop in stretches:
+            if stop - start < 2:
+                continue
+            xs = horizontal[start:stop]
+            negative = [0.0] * (stop - start)
+            positive = [0.0] * (stop - start)
+            for technology in chosen:
+                change = series[technology][start:stop]
+                below = [min(value, 0.0) for value in change]
+                above = [max(value, 0.0) for value in change]
+                if any(below):
+                    floor = [negative[index] + below[index] for index in range(len(xs))]
+                    cost_axis.fill_between(
+                        xs,
+                        floor,
+                        negative,
+                        color=colors[technology],
+                        label=technology if technology not in labelled else None,
+                        linewidth=0.4,
+                        edgecolor="white",
+                        zorder=2,
+                    )
+                    labelled.add(technology)
+                    negative = floor
+                if any(above):
+                    raised = [positive[index] + above[index] for index in range(len(xs))]
+                    cost_axis.fill_between(
+                        xs,
+                        positive,
+                        raised,
+                        color=colors[technology],
+                        label=technology if technology not in labelled else None,
+                        linewidth=0.4,
+                        edgecolor="white",
+                        zorder=2,
+                    )
+                    labelled.add(technology)
+                    positive = raised
+    cost_axis.plot(
+        horizontal,
+        values,
+        color=value_color,
+        linewidth=2,
+        marker="s",
+        markersize=5,
+        label=value_label,
+        zorder=5,
+    )
+    cost_axis.set_ylabel(value_ylabel, color=value_color)
+    cost_axis.tick_params(axis="y", colors=value_color)
+    cost_axis.axhline(0.0, color=value_color, linewidth=0.4, linestyle=":")
+    handles, legend_labels = axis.get_legend_handles_labels()
+    extra_handles, extra_labels = cost_axis.get_legend_handles_labels()
+    axis.legend(
+        handles + extra_handles,
+        legend_labels + extra_labels,
+        loc="center left",
+        bbox_to_anchor=(1.14, 0.5),
+        frameon=False,
+        fontsize=8,
+    )
+    figure.suptitle(title, fontsize=13)
+    figure.tight_layout()
+    _save(figure, filename)
+
+
 def write_year(year: int) -> None:
     """Write the study figures for one year from the networks solved so far."""
     if not solved_network_path(priced_name(year)).exists():
@@ -436,6 +830,7 @@ def main() -> None:
     args = parser.parse_args()
     for year in args.year or list(YEARS):
         write_year(year)
+    figure_priced_macc()
 
 
 if __name__ == "__main__":

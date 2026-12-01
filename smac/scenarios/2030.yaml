@@ -1,0 +1,287 @@
+2030-SMAC-nuclear+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 87.22660757758865
+    exclude:
+    - nuclear
+    - solar
+2030-SMAC-nuclear+renovation+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 87.22660757758865
+    exclude:
+    - nuclear
+    - renovation
+    - solar
+2030-SMAC-batteries+nuclear+renovation+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 87.22660757758865
+    exclude:
+    - batteries
+    - nuclear
+    - renovation
+    - solar
+2030-SMAC-batteries+nuclear+onwind+renovation+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 87.22660757758865
+    exclude:
+    - batteries
+    - nuclear
+    - onwind
+    - renovation
+    - solar
+2030-SMAC-batteries+electrolysis+nuclear+onwind+renovation+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 87.22660757758865
+    exclude:
+    - batteries
+    - electrolysis
+    - nuclear
+    - onwind
+    - renovation
+    - solar
+2030-SMAC-batteries+electrolysis+nuclear+offwind+onwind+renovation+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 87.22660757758865
+    exclude:
+    - batteries
+    - electrolysis
+    - nuclear
+    - offwind
+    - onwind
+    - renovation
+    - solar
+2030-SMAC-offwind+onwind:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 87.22660757758865
+    exclude:
+    - offwind
+    - onwind
+2030-SMAC-offwind+onwind+renovation:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 87.22660757758865
+    exclude:
+    - offwind
+    - onwind
+    - renovation
+2030-SMAC-offwind+onwind+renovation+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 87.22660757758865
+    exclude:
+    - offwind
+    - onwind
+    - renovation
+    - solar
+2030-SMAC-electrolysis+offwind+onwind+renovation+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 87.22660757758865
+    exclude:
+    - electrolysis
+    - offwind
+    - onwind
+    - renovation
+    - solar
+2030-SMAC-electrolysis+nuclear+offwind+onwind+renovation+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 87.22660757758865
+    exclude:
+    - electrolysis
+    - nuclear
+    - offwind
+    - onwind
+    - renovation
+    - solar
+2030-SMAC-offwind+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 87.22660757758865
+    exclude:
+    - offwind
+    - solar
+2030-SMAC-offwind+renovation+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 87.22660757758865
+    exclude:
+    - offwind
+    - renovation
+    - solar
+2030-SMAC-batteries+offwind+renovation+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 87.22660757758865
+    exclude:
+    - batteries
+    - offwind
+    - renovation
+    - solar
+2030-SMAC-batteries+nuclear+offwind+renovation+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 87.22660757758865
+    exclude:
+    - batteries
+    - nuclear
+    - offwind
+    - renovation
+    - solar
+2030-SMAC-batteries+nuclear+offwind+onwind+renovation+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 87.22660757758865
+    exclude:
+    - batteries
+    - nuclear
+    - offwind
+    - onwind
+    - renovation
+    - solar
+2030-SMAC-nuclear+renovation:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 87.22660757758865
+    exclude:
+    - nuclear
+    - renovation
+2030-SMAC-nuclear+offwind+renovation:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 87.22660757758865
+    exclude:
+    - nuclear
+    - offwind
+    - renovation
+2030-SMAC-batteries+nuclear+offwind+renovation:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 87.22660757758865
+    exclude:
+    - batteries
+    - nuclear
+    - offwind
+    - renovation
+2030-SMAC-batteries+nuclear+offwind+onwind+renovation:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 87.22660757758865
+    exclude:
+    - batteries
+    - nuclear
+    - offwind
+    - onwind
+    - renovation
+2030-SMAC-electrolysis+renovation:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 87.22660757758865
+    exclude:
+    - electrolysis
+    - renovation
+2030-SMAC-electrolysis+nuclear+renovation:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 87.22660757758865
+    exclude:
+    - electrolysis
+    - nuclear
+    - renovation
+2030-SMAC-electrolysis+nuclear+renovation+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 87.22660757758865
+    exclude:
+    - electrolysis
+    - nuclear
+    - renovation
+    - solar
+2030-SMAC-batteries+electrolysis+nuclear+renovation+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 87.22660757758865
+    exclude:
+    - batteries
+    - electrolysis
+    - nuclear
+    - renovation
+    - solar

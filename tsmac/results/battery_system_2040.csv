@@ -1,0 +1,2 @@
+year,technology,label,method,delta_cost,delta_emissions_t,abatement_eur_per_t,note
+2040,batteries,Batteries,tmac_system,15896869495.6239,31783304.97475928,500.16414303825246,"A battery shifts electricity, so it is not priced as a new gas plant. This is the TMAC whole-system cost of blocking new batteries: (priced resource cost - exclusion resource cost) / (exclusion emissions - priced emissions)."

@@ -10,9 +10,11 @@ For each planning year the order is:
 2. Read the shadow price of ``CO2Limit-upper``.
 3. Write that price into the priced reference and the seven exclusions.
 4. Solve those eight runs. Each exclusion removes one technology.
-5. Write the marginal abatement cost table and the two figures.
+5. When the priced run finishes, write the technology-specific costs in ``tsmac``.
+   The 2050 priced run also writes the four priced-horizon charts.
+6. Write the marginal abatement cost table and the two figures.
 
-This does not solve the MACC scenarios, and it does not start unless invoked.
+This does not start unless invoked.
 """
 
 from __future__ import annotations
@@ -142,8 +144,19 @@ def solve_year(year: int, cores: str, directory: Path) -> None:
         if scenario == reference_name(year):
             continue
         solve_scenario(year, scenario, cores, directory)
-        if scenario != priced_name(year):
+        if scenario == priced_name(year):
+            from tsmac.run import write_year as write_technology_specific
+
+            write_technology_specific(year)
+            if year == 2050:
+                from tmac.study_figures import figure_priced_macc
+
+                figure_priced_macc()
+        else:
             write_year_outputs(year)
+            from tsmac.run import write_battery
+
+            write_battery(year)
 
 
 def _year_argument(value: str) -> int:

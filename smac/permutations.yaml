@@ -1,0 +1,47 @@
+seed: 20260301
+permutations:
+- permutation: 1
+  order:
+  - solar
+  - nuclear
+  - renovation
+  - batteries
+  - onwind
+  - electrolysis
+  - offwind
+- permutation: 2
+  order:
+  - onwind
+  - offwind
+  - renovation
+  - solar
+  - electrolysis
+  - nuclear
+  - batteries
+- permutation: 3
+  order:
+  - offwind
+  - solar
+  - renovation
+  - batteries
+  - nuclear
+  - onwind
+  - electrolysis
+- permutation: 4
+  order:
+  - nuclear
+  - renovation
+  - offwind
+  - batteries
+  - onwind
+  - solar
+  - electrolysis
+- permutation: 5
+  order:
+  - renovation
+  - electrolysis
+  - nuclear
+  - solar
+  - batteries
+  - onwind
+  - offwind

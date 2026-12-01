@@ -2,8 +2,7 @@
 
 Six planning years, each solved as its own overnight run. A year has nine
 solves: one CO2-constrained reference, one priced reference, and seven runs
-that block new investment in a single technology. These runs are separate
-from the MACC scenarios.
+that block new investment in a single technology.
 
 From the repository root, one year:
 
@@ -139,8 +138,8 @@ A technology that moves only a few megatonnes can produce a very large ratio
 even when the cost difference is modest. The table's `delta_cost` and
 `delta_emissions_t` columns are the two numbers behind the ratio.
 
-The same post-processing pass writes the study charts used for MACC, with
-the priced system as the baseline and one bar for each exclusion:
+The same post-processing pass writes the study charts, with the priced
+system as the baseline and one bar for each exclusion:
 
 - `figure1_supply_{year}.png`: capacity, generation and CO2 for the reference, the priced system and each exclusion.
 - `figure2_consumption_{year}.png`: final energy by sector.
@@ -149,6 +148,10 @@ the priced system as the baseline and one bar for each exclusion:
 - `figure5_investment_{year}.png`: investment change against the priced system.
 - `figure6_system_cost_{year}.png`: annual resource cost of each run.
 - `figure7_technology_macc_{year}.png`: emissions and the investment change against the abatement cost.
+- `figure7_priced_horizons.png`: the same emissions chart for every priced year after 2025. That year is the baseline and is not drawn. A later year is placed at `(C_year - C_2025) / (E_2025 - E_year)`. The coloured bands are the technologies that deliver the reduction from 2025. The right axis is that year's annual investment minus the 2025 priced investment.
+- `figure7_priced_shadow.png`: the same emissions, bands and added investment. The horizontal axis is the CO2 shadow price of that year's reference, in EUR/t.
+- `figure8_priced_horizons.png`: the same emissions line as the abatement-cost chart. The coloured bands are the change in fuel and variable operating cost against 2025, for oil, gas, biomass, coal and nuclear. They are not the investment of solar, wind or the other supply technologies. A negative band is a decrease. The blue line is the total of those changes.
+- `figure8_priced_shadow.png`: the same operating-cost decrease against the CO2 shadow price. These four horizon charts are written when the 2050 priced run finishes.
 - `figure8_operating_macc_{year}.png`: emissions and the operating-cost change.
 - `figure9_priced_reference_{year}.png`: the constrained reference and the priced system only.
 

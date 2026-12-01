@@ -25,8 +25,7 @@ from tmac.common import ATMOSPHERE_BUS
 def configured_co2_price(config: dict) -> float | None:
     """Return the TMAC carbon price, or None when this run should not charge it.
 
-    A MACC config has no ``tmac`` block, so it returns None. A reference run
-    leaves the price null and keeps the CO2 constraint instead.
+    A reference run leaves the price null and keeps the CO2 constraint instead.
     """
     tmac = config.get("tmac") or {}
     if not tmac.get("enable"):

@@ -104,9 +104,8 @@ def test_unknown_technology_is_rejected():
         exclude_technology(network, "dac")
 
 
-def test_macc_config_does_not_set_a_carbon_price():
-    config = load_yaml(ROOT / "macc" / "config" / "config.2025.yaml")
-    assert configured_co2_price(config) is None
+def test_carbon_price_is_charged_only_when_tmac_sets_one():
+    assert configured_co2_price({}) is None
     assert configured_co2_price({"tmac": {"enable": True, "co2_price": None}}) is None
     assert configured_co2_price({"tmac": {"enable": True, "co2_price": 42}}) == 42
 
@@ -114,7 +113,6 @@ def test_macc_config_does_not_set_a_carbon_price():
 def test_year_config_keeps_the_default_budget_and_uses_that_years_costs():
     config = build_config(2030)
     assert "co2_budget" not in config
-    assert "macc" not in config
     assert config["costs"]["year"] == 2030
     assert config["tmac"]["enable"] is True
     assert config["tmac"]["exclude"] is None

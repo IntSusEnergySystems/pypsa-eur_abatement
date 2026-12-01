@@ -174,12 +174,16 @@ if __name__ == "__main__":
         )
     eb = eb.dropna()
     bus_size = eb.groupby(level=["bus", "carrier"]).sum()
-    if bus_size.empty:
+    # The interactive pie chart rounds each slice to three decimals and then
+    # crashes when every slice rounds to zero. A few megawatt-hours become
+    # zero once they are shown in terawatt-hours.
+    visible = bus_size.div(unit_conversion).round(3).abs().sum()
+    if bus_size.empty or visible == 0:
         import logging
         import sys
 
         logging.getLogger(__name__).warning(
-            "Carrier %s has no energy balance. Skipping interactive balance map.",
+            "Carrier %s has no energy balance large enough to draw. Skipping interactive balance map.",
             carrier,
         )
         with open(snakemake.output[0], "w") as f:

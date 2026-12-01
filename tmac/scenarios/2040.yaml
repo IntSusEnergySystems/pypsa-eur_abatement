@@ -5,7 +5,7 @@
     lower: null
   tmac:
     enable: true
-    co2_price: 654.3820460223805
+    co2_price: 679.4610017768115
     exclude: null
 2040-NO-SOLAR:
   co2_budget:
@@ -13,7 +13,7 @@
     lower: null
   tmac:
     enable: true
-    co2_price: 654.3820460223805
+    co2_price: 679.4610017768115
     exclude: solar
 2040-NO-ONWIND:
   co2_budget:
@@ -21,7 +21,7 @@
     lower: null
   tmac:
     enable: true
-    co2_price: 654.3820460223805
+    co2_price: 679.4610017768115
     exclude: onwind
 2040-NO-OFFWIND:
   co2_budget:
@@ -29,7 +29,7 @@
     lower: null
   tmac:
     enable: true
-    co2_price: 654.3820460223805
+    co2_price: 679.4610017768115
     exclude: offwind
 2040-NO-NUCLEAR:
   co2_budget:
@@ -37,7 +37,7 @@
     lower: null
   tmac:
     enable: true
-    co2_price: 654.3820460223805
+    co2_price: 679.4610017768115
     exclude: nuclear
 2040-NO-BATTERIES:
   co2_budget:
@@ -45,7 +45,7 @@
     lower: null
   tmac:
     enable: true
-    co2_price: 654.3820460223805
+    co2_price: 679.4610017768115
     exclude: batteries
 2040-NO-ELECTROLYSIS:
   co2_budget:
@@ -53,7 +53,7 @@
     lower: null
   tmac:
     enable: true
-    co2_price: 654.3820460223805
+    co2_price: 679.4610017768115
     exclude: electrolysis
 2040-NO-RENOVATION:
   co2_budget:
@@ -61,5 +61,5 @@
     lower: null
   tmac:
     enable: true
-    co2_price: 654.3820460223805
+    co2_price: 679.4610017768115
     exclude: renovation
