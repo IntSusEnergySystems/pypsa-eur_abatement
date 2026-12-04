@@ -11,6 +11,7 @@ from pathlib import Path
 import yaml
 
 from tmac.common import (
+    EXCLUSIONS,
     exclusion_name,
     priced_name,
     solved_network_path as tmac_solved_network_path,
@@ -23,19 +24,13 @@ SCENARIO_DIR = SMAC_DIR / "scenarios"
 RESULTS_DIR = SMAC_DIR / "results"
 RESULTS_PREFIX = "smac"
 
-# Three horizons. The same five removal orders are used in each.
+# Three horizons. The same ten removal orders are used in each.
 YEARS = [2030, 2040, 2050]
 
-# Same seven investment groups as TMAC, in the exclusion-key spelling.
-TECHNOLOGIES = (
-    "solar",
-    "onwind",
-    "offwind",
-    "nuclear",
-    "batteries",
-    "electrolysis",
-    "renovation",
-)
+# The eleven investment groups removed by the sample. Single exclusions are
+# the TMAC runs with the same key, so the two stay on one list.
+TECHNOLOGIES = tuple(key for key, _label, _title in EXCLUSIONS)
+EXCLUSION_LABEL = {key: label for key, label, _title in EXCLUSIONS}
 LABELS = {
     "solar": "Solar",
     "onwind": "Onshore wind",
@@ -44,6 +39,10 @@ LABELS = {
     "batteries": "Batteries",
     "electrolysis": "Electrolysis",
     "renovation": "Renovation",
+    "transmission": "Transmission",
+    "hydrogen": "Hydrogen network",
+    "co2": "CO2 network",
+    "heatpumps": "Heat pumps",
 }
 
 
@@ -77,16 +76,7 @@ def coalition_path(year: int, removed: frozenset[str] | set[str]) -> Path:
         return tmac_solved_network_path(priced_name(year))
     if len(frozen) == 1:
         key = next(iter(frozen))
-        label = {
-            "solar": "NO-SOLAR",
-            "onwind": "NO-ONWIND",
-            "offwind": "NO-OFFWIND",
-            "nuclear": "NO-NUCLEAR",
-            "batteries": "NO-BATTERIES",
-            "electrolysis": "NO-ELECTROLYSIS",
-            "renovation": "NO-RENOVATION",
-        }[key]
-        return tmac_solved_network_path(exclusion_name(year, label))
+        return tmac_solved_network_path(exclusion_name(year, EXCLUSION_LABEL[key]))
     return solved_network_path(scenario_name(year, frozen))
 
 
@@ -104,6 +94,6 @@ def load_yaml(path: Path) -> dict:
 
 
 def dump_yaml(path: Path, data: dict) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as handle:
-        yaml.safe_dump(data, handle, sort_keys=False, default_flow_style=False)
+    from tmac.common import dump_yaml as write_yaml
+
+    write_yaml(path, data)

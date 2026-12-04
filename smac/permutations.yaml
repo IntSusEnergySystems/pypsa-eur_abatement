@@ -2,46 +2,131 @@ seed: 20260301
 permutations:
 - permutation: 1
   order:
-  - solar
-  - nuclear
-  - renovation
-  - batteries
   - onwind
+  - hydrogen
+  - renovation
+  - solar
   - electrolysis
+  - nuclear
+  - transmission
+  - heatpumps
+  - co2
   - offwind
+  - batteries
 - permutation: 2
   order:
-  - onwind
-  - offwind
-  - renovation
-  - solar
-  - electrolysis
-  - nuclear
+  - co2
   - batteries
+  - transmission
+  - onwind
+  - electrolysis
+  - solar
+  - offwind
+  - hydrogen
+  - renovation
+  - nuclear
+  - heatpumps
 - permutation: 3
   order:
   - offwind
-  - solar
   - renovation
-  - batteries
   - nuclear
-  - onwind
+  - solar
   - electrolysis
+  - transmission
+  - heatpumps
+  - batteries
+  - onwind
+  - hydrogen
+  - co2
 - permutation: 4
   order:
-  - nuclear
-  - renovation
-  - offwind
   - batteries
-  - onwind
+  - transmission
+  - offwind
+  - heatpumps
   - solar
+  - renovation
+  - onwind
+  - co2
+  - nuclear
   - electrolysis
+  - hydrogen
 - permutation: 5
   order:
-  - renovation
+  - heatpumps
+  - transmission
+  - onwind
+  - batteries
+  - solar
+  - co2
+  - hydrogen
+  - offwind
   - electrolysis
   - nuclear
+  - renovation
+- permutation: 6
+  order:
+  - transmission
+  - offwind
+  - electrolysis
+  - renovation
+  - heatpumps
+  - batteries
+  - solar
+  - nuclear
+  - co2
+  - hydrogen
+  - onwind
+- permutation: 7
+  order:
+  - nuclear
+  - onwind
+  - heatpumps
+  - co2
   - solar
   - batteries
-  - onwind
+  - hydrogen
   - offwind
+  - transmission
+  - renovation
+  - electrolysis
+- permutation: 8
+  order:
+  - batteries
+  - co2
+  - solar
+  - heatpumps
+  - renovation
+  - hydrogen
+  - transmission
+  - nuclear
+  - offwind
+  - electrolysis
+  - onwind
+- permutation: 9
+  order:
+  - offwind
+  - heatpumps
+  - transmission
+  - solar
+  - batteries
+  - co2
+  - electrolysis
+  - onwind
+  - renovation
+  - nuclear
+  - hydrogen
+- permutation: 10
+  order:
+  - electrolysis
+  - heatpumps
+  - batteries
+  - offwind
+  - hydrogen
+  - transmission
+  - renovation
+  - onwind
+  - nuclear
+  - co2
+  - solar

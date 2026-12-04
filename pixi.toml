@@ -47,6 +47,7 @@ update-dags = """
 tmac = "python -m tmac.run"
 tsmac = "python -m tsmac.run"
 smac = "python -m smac.run"
+study = "python -m study.run"
 
 sync-locks = """
     pixi install -e default && \
@@ -69,6 +70,13 @@ args = ["year"]
 
 [tasks.smac-report]
 cmd = "python -m smac.run --report"
+
+[tasks.study-year]
+cmd = "python -m study.run --year {{ year }}"
+args = ["year"]
+
+[tasks.study-report]
+cmd = "python -m study.run --report"
 
 [dependencies]
 atlite = ">=0.3,!=0.5.0"

@@ -6,34 +6,45 @@ import math
 
 import pandas as pd
 
-from smac.common import TECHNOLOGIES, coalition_path, scenario_name
+from smac.common import LABELS, TECHNOLOGIES, coalition_path, scenario_name
 from smac.generate import build_config, build_scenarios
 from smac.metrics import abatement_cost, contributions
-from smac.permutations import coalitions, combined_removals, removal_orders
+from smac.permutations import PERMUTATION_COUNT, coalitions, combined_removals, removal_orders
 from smac.price import configured_co2_price
 from tmac.price import configured_co2_price as tmac_price
 
 
-ORDERS = (
-    ("solar", "nuclear", "renovation", "batteries", "onwind", "electrolysis", "offwind"),
-    ("onwind", "offwind", "renovation", "solar", "electrolysis", "nuclear", "batteries"),
-    ("offwind", "solar", "renovation", "batteries", "nuclear", "onwind", "electrolysis"),
-    ("nuclear", "renovation", "offwind", "batteries", "onwind", "solar", "electrolysis"),
-    ("renovation", "electrolysis", "nuclear", "solar", "batteries", "onwind", "offwind"),
-)
-
-
-def test_removal_orders_are_the_fixed_sample():
-    assert removal_orders() == ORDERS
-    for order in removal_orders():
+def test_removal_orders_are_ten_full_permutations():
+    orders = removal_orders()
+    assert len(orders) == PERMUTATION_COUNT == 10
+    assert len(set(orders)) == 10
+    for order in orders:
         assert sorted(order) == sorted(TECHNOLOGIES)
+        assert len(order) == 11
 
 
-def test_combined_removals_skip_the_tmac_coalitions():
-    removals = combined_removals()
-    assert len(removals) == 24
+def test_combined_removals_skip_the_single_exclusions():
+    orders = removal_orders()
+    removals = combined_removals(orders)
+    singles = set()
+    intermediates = set()
+    for order in orders:
+        removed = []
+        for step, technology in enumerate(order, start=1):
+            removed.append(technology)
+            key = frozenset(removed)
+            if step == 1:
+                singles.add(key)
+            elif step < len(order):
+                intermediates.add(key)
+    assert singles
+    assert all(len(item) == 1 for item in singles)
+    assert len(intermediates) <= 10 * 9
+    assert intermediates.issubset(set(removals))
+    assert not singles.intersection(removals)
     assert all(len(item) >= 2 for item in removals)
     assert frozenset(TECHNOLOGIES) in removals
+    assert set(LABELS) == set(TECHNOLOGIES)
 
 
 def test_single_removals_point_at_tmac_networks():
@@ -78,11 +89,12 @@ def test_scenarios_do_not_enable_tmac():
     assert config["run"]["prefix"] == "smac"
     assert config["solving"]["options"]["model_kwargs"]["solver_dir"] == "resources/smac/solver-tmp"
     scenarios = build_scenarios(2030, price=87.0)
-    assert len(scenarios) == 24
-    block = scenarios["2030-SMAC-nuclear+solar"]
+    assert len(scenarios) == len(combined_removals())
+    removed = combined_removals()[0]
+    block = scenarios[scenario_name(2030, removed)]
     assert "tmac" not in block
     assert block["co2_budget"]["upper"] is None
-    assert block["smac"]["exclude"] == ["nuclear", "solar"]
+    assert block["smac"]["exclude"] == sorted(removed)
     assert block["smac"]["co2_price"] == 87.0
 
 

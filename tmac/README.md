@@ -1,34 +1,42 @@
 # Technology marginal abatement costs
 
-Six planning years, each solved as its own overnight run. A year has nine
-solves: one CO2-constrained reference, one priced reference, and seven runs
-that block new investment in a single technology.
+Three planning years, 2030, 2040 and 2050. A year has thirteen solves: one
+CO2-constrained reference, one priced reference, and eleven runs that block
+new investment in a single technology. `pixi run study` solves these runs
+and the Shapley coalitions for the same three years.
 
 From the repository root, one year:
 
 ```bash
-pixi run tmac-year year=2025
+pixi run study-year year=2030
 ```
 
-All six years, in order:
+All three years, in order:
 
 ```bash
-pixi run tmac
+pixi run study
 ```
 
 Gurobi uses 8 threads. The reference is solved first. Its CO2 shadow price
-is written into the other eight scenarios, and those are solved afterwards.
+is written into the other twelve scenarios, and those are solved afterwards.
 
 ## What stays fixed inside a year
 
 `tmac/config/config.{year}.yaml` sets the planning year, weather year 2013,
-a 6 hour time step, and one node per country. The countries are AT, BE, BG,
-CZ, DE, DK, EE, ES, FI, FR, GR, HR, HU, IT, LT, LU, LV, NL, PL, PT, RO, SE,
-SI and SK.
+a 6 hour time step, and one node per country. The 28 countries are the EU
+without Cyprus and Malta, plus the United Kingdom, Norway and Switzerland:
+AT, BE, BG, CH, CZ, DE, DK, EE, ES, FI, FR, GB, GR, HR, HU, IE, IT, LT, LU,
+LV, NL, NO, PL, PT, RO, SE, SI and SK.
+
+Every run except `NO-TRANSMISSION` allows each existing AC line and DC link
+to expand to 1.5 times its current capacity. `NO-TRANSMISSION` freezes both
+at today's capacity. A corridor with no capacity today stays closed in either
+case. The priced run and the eleven exclusions are the coalitions reused by
+the Shapley sample, so they share this grid rule.
 
 Technology costs, fuel prices and efficiencies come from that planning year's
 own technology-data v0.16.0 file. Demand follows the default PyPSA-Eur
-pathway for the year. The nine runs share one sector network. A technology
+pathway for the year. The thirteen runs share one sector network. A technology
 is closed, or the CO2 price is added, when that scenario is solved.
 
 Today's thermal plants are kept as a lower bound in every run: CCGT, OCGT,
@@ -85,7 +93,7 @@ negative, so the price of one more tonne is
 p_y = - mu(CO2Limit-upper)
 ```
 
-in EUR per tonne. `{year}-PRICE` and the seven exclusions drop the
+in EUR per tonne. `{year}-PRICE` and the eleven exclusions drop the
 constraint and add `p_y * E` to the solver objective. The price is applied
 once, to the atmosphere store, so every tonne that reaches the atmosphere is
 charged. It is not written into the store's marginal cost, and it does not

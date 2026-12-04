@@ -58,6 +58,10 @@ _COLORS = {
     "NO-BATTERIES": "#ff9da6",
     "NO-ELECTROLYSIS": "#17becf",
     "NO-RENOVATION": "#e45756",
+    "NO-TRANSMISSION": "#4c78a8",
+    "NO-HYDROGEN": "#b279a2",
+    "NO-CO2": "#f5627f",
+    "NO-HEATPUMPS": "#f58518",
 }
 _ORDER = ["REF", "PRICE", *[label for _key, label, _title in EXCLUSIONS]]
 _INVESTMENT = (
@@ -450,19 +454,24 @@ def _priced_power_generation(network) -> dict[str, float]:
     return produced
 
 
-def _horizon_wedges(co2: dict[int, pd.Series], generation: dict[int, dict[str, float]], years: list[int]) -> pd.DataFrame:
-    """CO2 reduction from the 2025 priced system, in Mt, by technology."""
-    baseline = co2[2025]
+def _horizon_wedges(
+    co2: dict[int, pd.Series],
+    generation: dict[int, dict[str, float]],
+    years: list[int],
+    baseline_year: int,
+) -> pd.DataFrame:
+    """CO2 reduction from the first priced system, in Mt, by technology."""
+    baseline = co2[baseline_year]
     rows = []
     for year in years:
-        if year == 2025:
+        if year == baseline_year:
             for technology in WEDGE_ORDER:
                 rows.append({"year": year, "technology": technology, "abatement_mt": 0.0})
             continue
         change = baseline.subtract(co2[year], fill_value=0.0)
         power = float(change.pop("Power")) if "Power" in change.index else 0.0
         extra = {
-            name: max(0.0, generation[year].get(name, 0.0) - generation[2025].get(name, 0.0))
+            name: max(0.0, generation[year].get(name, 0.0) - generation[baseline_year].get(name, 0.0))
             for name in ("Onshore wind", "Solar", "Offshore wind", "Nuclear")
         }
         extra_total = sum(extra.values())
@@ -488,20 +497,21 @@ def _horizon_wedges(co2: dict[int, pd.Series], generation: dict[int, dict[str, f
 
 
 def figure_priced_macc() -> None:
-    """Emissions of every priced year against the 2025 priced system.
+    """Emissions of every later priced year against the first priced year.
 
     The abatement-cost charts place a later year at
-    (C_year - C_2025) / (E_2025 - E_year) and leave 2025 undrawn. The shadow-price
-    charts use that year's reference CO2 price. Each pair has one chart for added
-    annual investment and one for the operating-cost change, both versus 2025.
+    (C_year - C_first) / (E_first - E_year) and leave the first year undrawn.
+    The shadow-price charts use that year's reference CO2 price. Each pair has
+    one chart for added annual investment and one for the operating-cost change.
     """
     from tmac.common import YEARS
     from tmac.metrics import annual_co2_tonnes, resource_cost
 
     solved = [year for year in YEARS if solved_network_path(priced_name(year)).exists()]
-    if 2025 not in solved or len(solved) < 2:
-        print("Leave the priced-horizon chart out: 2025 and a later priced run are required.", flush=True)
+    if len(solved) < 2:
+        print("Leave the priced-horizon chart out: at least two priced runs are required.", flush=True)
         return
+    baseline_year = solved[0]
     rows = []
     co2 = {}
     generation = {}
@@ -521,11 +531,11 @@ def figure_priced_macc() -> None:
         co2[year] = _priced_link_co2(network)
         generation[year] = _priced_power_generation(network)
         print(f"Read {year}-PRICE for the horizon chart", flush=True)
-    base = next(row for row in rows if row["year"] == 2025)
+    base = next(row for row in rows if row["year"] == baseline_year)
     points = []
     for row in rows:
         delta_e = float(base["emissions"]) - float(row["emissions"])
-        if row["year"] == 2025 or delta_e == 0.0:
+        if row["year"] == baseline_year or delta_e == 0.0:
             mac = 0.0
         else:
             mac = (float(row["cost"]) - float(base["cost"])) / delta_e
@@ -543,7 +553,7 @@ def figure_priced_macc() -> None:
         row["co2_price"] = 0.0 if price is None else price
     ordered = pd.DataFrame(points)
     ordered.to_csv(RESULTS_DIR / "priced_horizon_macc.csv", index=False)
-    base_groups = operating_groups[2025]
+    base_groups = operating_groups[baseline_year]
     operating_rows = []
     for year in solved:
         for name in OPEX_ORDER:
@@ -556,18 +566,18 @@ def figure_priced_macc() -> None:
             )
     operating_bands = pd.DataFrame(operating_rows)
     operating_bands.to_csv(RESULTS_DIR / "priced_horizon_operating.csv", index=False)
-    wedges = _horizon_wedges(co2, generation, solved)
-    later = ordered.loc[ordered["year"] != 2025].reset_index(drop=True)
-    baseline_mt = float(ordered.loc[ordered["year"] == 2025, "emissions_mt"].iloc[0])
+    wedges = _horizon_wedges(co2, generation, solved, baseline_year)
+    later = ordered.loc[ordered["year"] != baseline_year].reset_index(drop=True)
+    baseline_mt = float(ordered.loc[ordered["year"] == baseline_year, "emissions_mt"].iloc[0])
     _draw_priced_horizon(
         later,
         wedges,
         later["mac"].tolist(),
         later["investment_bn"].tolist(),
-        "Marginal abatement cost vs 2025 priced system (EUR/t CO2)",
-        "Priced systems: emissions and added investment vs the 2025 priced system",
-        "Added investment vs 2025",
-        "Added annual investment vs 2025 (billion EUR/year)",
+        f"Marginal abatement cost vs {baseline_year} priced system (EUR/t CO2)",
+        f"Priced systems: emissions and added investment vs the {baseline_year} priced system",
+        f"Added investment vs {baseline_year}",
+        f"Added annual investment vs {baseline_year} (billion EUR/year)",
         "#9b2226",
         "figure7_priced_horizons.png",
         WEDGE_COLORS,
@@ -581,8 +591,8 @@ def figure_priced_macc() -> None:
         ordered["investment_bn"].tolist(),
         "CO2 shadow price (EUR/t)",
         "Priced systems: emissions and added investment against the CO2 shadow price",
-        "Added investment vs 2025",
-        "Added annual investment vs 2025 (billion EUR/year)",
+        f"Added investment vs {baseline_year}",
+        f"Added annual investment vs {baseline_year} (billion EUR/year)",
         "#9b2226",
         "figure7_priced_shadow.png",
         WEDGE_COLORS,
@@ -593,10 +603,10 @@ def figure_priced_macc() -> None:
         wedges,
         later["mac"].tolist(),
         later["operating_bn"].tolist(),
-        "Marginal abatement cost vs 2025 priced system (EUR/t CO2)",
-        "Priced systems: emissions and the operating-cost decrease vs 2025",
-        "Operating cost change vs 2025",
-        "Operating cost change vs 2025 (billion EUR/year)",
+        f"Marginal abatement cost vs {baseline_year} priced system (EUR/t CO2)",
+        f"Priced systems: emissions and the operating-cost decrease vs {baseline_year}",
+        f"Operating cost change vs {baseline_year}",
+        f"Operating cost change vs {baseline_year} (billion EUR/year)",
         "#1d4e89",
         "figure8_priced_horizons.png",
         OPEX_COLORS,
@@ -611,8 +621,8 @@ def figure_priced_macc() -> None:
         ordered["operating_bn"].tolist(),
         "CO2 shadow price (EUR/t)",
         "Priced systems: emissions and the operating-cost decrease against the CO2 shadow price",
-        "Operating cost change vs 2025",
-        "Operating cost change vs 2025 (billion EUR/year)",
+        f"Operating cost change vs {baseline_year}",
+        f"Operating cost change vs {baseline_year} (billion EUR/year)",
         "#1d4e89",
         "figure8_priced_shadow.png",
         OPEX_COLORS,
@@ -640,7 +650,7 @@ def _draw_priced_horizon(
 ) -> None:
     """Emissions and one cost series along one horizontal axis.
 
-    Investment charts fill the emission reduction from 2025. Operating-cost
+    Investment charts fill the emission reduction from the first priced year. Operating-cost
     charts instead stack the fuel and variable-cost change on the right axis.
     """
     emissions = ordered["emissions_mt"].tolist()

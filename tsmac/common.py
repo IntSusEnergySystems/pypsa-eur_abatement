@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE_DIR = ROOT / "tsmac"
 RESULTS_DIR = PACKAGE_DIR / "results"
 
-YEARS = [2025, 2030, 2035, 2040, 2045, 2050]
+YEARS = [2030, 2040, 2050]
 
 # Useful output compared with one new fossil plant. Batteries are not in this
 # list: they shift electricity, and their cost is the TMAC system comparison.

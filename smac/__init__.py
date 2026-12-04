@@ -1,6 +1,7 @@
-"""Shapley abatement costs from coalitions of the TMAC priced system.
+"""Shapley abatement costs from coalitions of the priced system.
 
-This study does not write MACC or TMAC results. It reads the priced TMAC
-run and the seven single-technology exclusions, and solves only the combined
-removals itself.
+The priced run and the eleven single exclusions are the TMAC scenarios.
+This package solves the coalitions that freeze two or more technologies
+and writes the Shapley tables. The system costs and the technology-specific
+costs stay in their own result files.
 """

@@ -1,9 +1,6 @@
 # Shapley abatement costs for planning year 2040.
-# Combined removals only. The priced system and the single exclusions stay in TMAC.
-# New investment in the named technologies is frozen. Existing plants stay.
-# The carbon price is the 2040 TMAC reference shadow price, 679.461 EUR/t.
-# There is no CO2 cap. The carbon payment is not part of the resource cost.
-#   pixi run smac-year year=2040
+# The scenario list is written after the TMAC reference shadow price exists.
+# 2040 has no TMAC carbon price. Solve the TMAC reference before generating SMAC.
 foresight: overnight
 planning_horizons:
 - 2040
@@ -11,6 +8,7 @@ countries:
 - AT
 - BE
 - BG
+- CH
 - CZ
 - DE
 - DK
@@ -18,14 +16,17 @@ countries:
 - ES
 - FI
 - FR
+- GB
 - GR
 - HR
 - HU
+- IE
 - IT
 - LT
 - LU
 - LV
 - NL
+- 'NO'
 - PL
 - PT
 - RO

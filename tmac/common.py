@@ -10,19 +10,36 @@ from pathlib import Path
 
 import yaml
 
+# YAML 1.1 reads these words as booleans. "NO" is Norway.
+_YAML_BOOL = {"yes", "no", "true", "false", "on", "off", "y", "n"}
+
+
+class _Dumper(yaml.SafeDumper):
+    pass
+
+
+def _represent_str(dumper, data: str):
+    if data.lower() in _YAML_BOOL:
+        return dumper.represent_scalar("tag:yaml.org,2002:str", data, style="'")
+    return yaml.representer.SafeRepresenter.represent_str(dumper, data)
+
+
+_Dumper.add_representer(str, _represent_str)
+
 ROOT = Path(__file__).resolve().parents[1]
 TMAC_DIR = ROOT / "tmac"
 CONFIG_DIR = TMAC_DIR / "config"
 SCENARIO_DIR = TMAC_DIR / "scenarios"
 RESULTS_DIR = TMAC_DIR / "results"
 
-YEARS = [2025, 2030, 2035, 2040, 2045, 2050]
+YEARS = [2030, 2040, 2050]
 
-# Same modelled region as the overnight study. Ireland is not included.
+# EU without Cyprus and Malta, plus the United Kingdom, Norway and Switzerland.
 COUNTRIES = [
     "AT",
     "BE",
     "BG",
+    "CH",
     "CZ",
     "DE",
     "DK",
@@ -30,14 +47,17 @@ COUNTRIES = [
     "ES",
     "FI",
     "FR",
+    "GB",
     "GR",
     "HR",
     "HU",
+    "IE",
     "IT",
     "LT",
     "LU",
     "LV",
     "NL",
+    "NO",
     "PL",
     "PT",
     "RO",
@@ -52,6 +72,8 @@ ATMOSPHERE_BUS = "co2 atmosphere"
 ATMOSPHERE_STORE = "co2 atmosphere"
 
 # One exclusion per run. The key is what the scenario config stores.
+# Transmission, the hydrogen network, the CO2 network and heat pumps are the
+# same groups the Shapley sample removes.
 EXCLUSIONS = (
     ("solar", "NO-SOLAR", "No solar"),
     ("onwind", "NO-ONWIND", "No onshore wind"),
@@ -60,6 +82,10 @@ EXCLUSIONS = (
     ("batteries", "NO-BATTERIES", "No batteries"),
     ("electrolysis", "NO-ELECTROLYSIS", "No electrolysis"),
     ("renovation", "NO-RENOVATION", "No renovation"),
+    ("transmission", "NO-TRANSMISSION", "No transmission"),
+    ("hydrogen", "NO-HYDROGEN", "No hydrogen network"),
+    ("co2", "NO-CO2", "No CO2 network"),
+    ("heatpumps", "NO-HEATPUMPS", "No heat pumps"),
 )
 
 
@@ -102,7 +128,10 @@ def load_yaml(path: Path) -> dict:
     return data
 
 
+def dump_text(data: dict) -> str:
+    return yaml.dump(data, Dumper=_Dumper, sort_keys=False, default_flow_style=False)
+
+
 def dump_yaml(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as handle:
-        yaml.safe_dump(data, handle, sort_keys=False, default_flow_style=False)
+    path.write_text(dump_text(data), encoding="utf-8")

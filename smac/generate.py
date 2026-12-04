@@ -4,10 +4,11 @@
 
 """Write SMAC configs for the combined technology removals.
 
-The priced system and the seven single removals are not rewritten. They stay
-in TMAC. This file lists only coalitions that freeze two or more of the seven
-technologies. Each one uses that year's TMAC reference shadow price and no
-CO2 cap.
+The priced system and the eleven single removals are not rewritten. They stay
+in TMAC, and they use the same 50% transmission cap as these coalitions.
+This file lists coalitions that freeze two or more of the eleven technologies,
+including the one coalition in which all eleven are frozen. Each one uses
+that year's TMAC reference shadow price and no CO2 cap.
 """
 
 from __future__ import annotations
@@ -27,8 +28,9 @@ from smac.common import (
     scenario_path,
 )
 from smac.permutations import SEED, combined_removals, removal_orders
-from tmac.common import priced_name, scenario_path as tmac_scenario_path
+from tmac.common import dump_text
 from tmac.common import load_yaml as load_tmac_yaml
+from tmac.common import priced_name, scenario_path as tmac_scenario_path
 from tmac.generate import build_config as tmac_build_config
 
 
@@ -100,18 +102,30 @@ def write_inventory() -> None:
 
 
 def write_year(year: int) -> None:
-    price = carbon_price(year)
+    path = config_path(year)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        price = carbon_price(year)
+    except SystemExit as exc:
+        header = (
+            f"# Shapley abatement costs for planning year {year}.\n"
+            "# The scenario list is written after the TMAC reference shadow price exists.\n"
+            f"# {exc}\n"
+        )
+        path.write_text(header + dump_text(build_config(year)), encoding="utf-8")
+        scenario_path(year).write_text(f"# {exc}\n{{}}\n", encoding="utf-8")
+        print(str(exc), flush=True)
+        return
     header = (
         f"# Shapley abatement costs for planning year {year}.\n"
         "# Combined removals only. The priced system and the single exclusions stay in TMAC.\n"
         "# New investment in the named technologies is frozen. Existing plants stay.\n"
+        "# AC and DC lines may expand by 50% unless transmission is one of the frozen groups.\n"
         f"# The carbon price is the {year} TMAC reference shadow price, {price:.6g} EUR/t.\n"
         "# There is no CO2 cap. The carbon payment is not part of the resource cost.\n"
-        f"#   pixi run smac-year year={year}\n"
+        f"#   pixi run study-year year={year}\n"
     )
-    path = config_path(year)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(header + _dump(build_config(year)), encoding="utf-8")
+    path.write_text(header + dump_text(build_config(year)), encoding="utf-8")
     dump_yaml(scenario_path(year), build_scenarios(year, price))
     print(f"Wrote {path.name} and {scenario_path(year).name}.", flush=True)
 
@@ -123,12 +137,6 @@ def write_orders() -> None:
     path = SMAC_DIR / "permutations.yaml"
     dump_yaml(path, {"seed": SEED, "permutations": rows})
     print(f"Wrote {path.name}.", flush=True)
-
-
-def _dump(data: dict) -> str:
-    import yaml
-
-    return yaml.safe_dump(data, sort_keys=False, default_flow_style=False)
 
 
 def main() -> None:

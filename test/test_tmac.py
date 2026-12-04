@@ -9,8 +9,8 @@ import pypsa
 import pytest
 import yaml
 
-from tmac.common import ROOT, config_path, load_yaml, scenario_names, scenario_path
-from tmac.exclude import allow_nuclear_expansion, exclude_technology
+from tmac.common import COUNTRIES, ROOT, config_path, dump_text, load_yaml, scenario_names, scenario_path
+from tmac.exclude import allow_nuclear_expansion, allow_transmission_expansion, exclude_technology
 from tmac.figures import write_figures
 from tmac.generate import build_config, build_scenarios, with_shadow_price
 from tmac.metrics import annual_co2_tonnes, mac_table, marginal_abatement_cost
@@ -98,6 +98,60 @@ def test_nuclear_expansion_opens_and_the_exclusion_keeps_todays_fleet():
     assert not network.generators.loc["FR nuclear", "p_nom_extendable"]
 
 
+def test_transmission_expands_by_half_until_it_is_removed():
+    network = pypsa.Network()
+    network.add("Bus", "DE", carrier="AC")
+    network.add("Bus", "FR", carrier="AC")
+    network.add("Line", "DE-FR", bus0="DE", bus1="FR", s_nom=1000, s_nom_min=1000, s_nom_extendable=True, s_nom_max=21000)
+    network.add("Line", "empty", bus0="DE", bus1="FR", s_nom=0, s_nom_min=0, s_nom_extendable=True, s_nom_max=21000)
+    network.add("Link", "DE-FR DC", bus0="DE", bus1="FR", carrier="DC", p_nom=400, p_nom_min=400, p_nom_extendable=True, p_nom_max=30400)
+
+    assert allow_transmission_expansion(network) == 3
+    assert network.lines.loc["DE-FR", "s_nom_max"] == 1500
+    assert network.lines.loc["DE-FR", "s_nom_extendable"]
+    assert network.lines.loc["empty", "s_nom_max"] == 0
+    assert not network.lines.loc["empty", "s_nom_extendable"]
+    assert network.links.loc["DE-FR DC", "p_nom_max"] == 600
+
+    assert exclude_technology(network, "transmission") == 3
+    assert network.lines.loc["DE-FR", "s_nom"] == 1000
+    assert network.lines.loc["DE-FR", "s_nom_max"] == 1000
+    assert not network.lines.loc["DE-FR", "s_nom_extendable"]
+    assert network.links.loc["DE-FR DC", "p_nom"] == 400
+    assert network.links.loc["DE-FR DC", "p_nom_max"] == 400
+    assert not network.links.loc["DE-FR DC", "p_nom_extendable"]
+
+
+def test_hydrogen_group_and_heat_pumps_freeze_only_their_components():
+    network = pypsa.Network()
+    network.add("Bus", "DE")
+    network.add("Bus", "H2")
+    network.add("Link", "pipe", bus0="H2", bus1="H2", carrier="H2 pipeline", p_nom=10, p_nom_min=10, p_nom_extendable=True, p_nom_max=80)
+    network.add("Link", "retro", bus0="H2", bus1="H2", carrier="H2 pipeline retrofitted", p_nom=4, p_nom_min=4, p_nom_extendable=True, p_nom_max=40)
+    network.add("Link", "electrolysis", bus0="DE", bus1="H2", carrier="H2 Electrolysis", p_nom=20, p_nom_extendable=True, p_nom_max=50)
+    network.add("Store", "cavern", bus="H2", carrier="H2 Store", e_nom=100, e_nom_min=100, e_nom_extendable=True, e_nom_max=500)
+    network.add("Link", "hp", bus0="DE", bus1="DE", carrier="urban central air heat pump", p_nom=15, p_nom_min=15, p_nom_extendable=True, p_nom_max=90)
+    network.add("Link", "boiler", bus0="DE", bus1="DE", carrier="gas boiler", p_nom=12, p_nom_extendable=True, p_nom_max=40)
+    network.add("Link", "co2", bus0="DE", bus1="DE", carrier="CO2 pipeline", p_nom=8, p_nom_min=8, p_nom_extendable=True, p_nom_max=30)
+
+    assert exclude_technology(network, "hydrogen") == 3
+    assert not network.links.loc["pipe", "p_nom_extendable"]
+    assert network.links.loc["pipe", "p_nom_max"] == 10
+    assert not network.links.loc["retro", "p_nom_extendable"]
+    assert network.stores.loc["cavern", "e_nom"] == 100
+    assert not network.stores.loc["cavern", "e_nom_extendable"]
+    assert network.links.loc["electrolysis", "p_nom_extendable"]
+
+    assert exclude_technology(network, "heatpumps") == 1
+    assert not network.links.loc["hp", "p_nom_extendable"]
+    assert network.links.loc["hp", "p_nom_max"] == 15
+    assert network.links.loc["boiler", "p_nom_extendable"]
+
+    assert exclude_technology(network, "co2") == 1
+    assert network.links.loc["co2", "p_nom_max"] == 8
+    assert not network.links.loc["co2", "p_nom_extendable"]
+
+
 def test_unknown_technology_is_rejected():
     network = pypsa.Network()
     with pytest.raises(ValueError, match="Unknown technology"):
@@ -118,21 +172,36 @@ def test_year_config_keeps_the_default_budget_and_uses_that_years_costs():
     assert config["tmac"]["exclude"] is None
     assert "nuclear" in config["electricity"]["extendable_carriers"]["Generator"]
     assert config["planning_horizons"] == [2030]
+    assert config["countries"] == list(COUNTRIES)
+    assert len(COUNTRIES) == 28
+    assert {"IE", "GB", "NO", "CH"}.issubset(COUNTRIES)
+    assert "CY" not in COUNTRIES and "MT" not in COUNTRIES
     written = load_yaml(config_path(2030))
     assert written["run"]["prefix"] == "tmac"
+    assert written["countries"] == list(COUNTRIES)
     assert "co2_budget" not in written
 
 
-def test_each_year_has_nine_runs_and_only_the_reference_keeps_the_budget():
-    scenarios = build_scenarios(2025)
-    assert list(scenarios) == scenario_names(2025)
-    assert scenarios["2025-REF"] == {}
-    assert scenarios["2025-PRICE"]["co2_budget"]["upper"] is None
-    assert scenarios["2025-NO-SOLAR"]["tmac"]["exclude"] == "solar"
-    assert scenarios["2025-NO-SOLAR"]["tmac"]["co2_price"] is None
-    written = load_yaml(scenario_path(2025))
-    assert len(written) == 9
-    assert "co2_budget" not in written["2025-REF"]
+def test_each_year_has_thirteen_runs_and_only_the_reference_keeps_the_budget():
+    scenarios = build_scenarios(2030)
+    assert list(scenarios) == scenario_names(2030)
+    assert len(scenarios) == 13
+    assert scenarios["2030-REF"] == {}
+    assert scenarios["2030-PRICE"]["co2_budget"]["upper"] is None
+    assert scenarios["2030-NO-SOLAR"]["tmac"]["exclude"] == "solar"
+    assert scenarios["2030-NO-SOLAR"]["tmac"]["co2_price"] is None
+    assert scenarios["2030-NO-TRANSMISSION"]["tmac"]["exclude"] == "transmission"
+    assert scenarios["2030-NO-HYDROGEN"]["tmac"]["exclude"] == "hydrogen"
+    assert scenarios["2030-NO-CO2"]["tmac"]["exclude"] == "co2"
+    assert scenarios["2030-NO-HEATPUMPS"]["tmac"]["exclude"] == "heatpumps"
+    written = load_yaml(scenario_path(2030))
+    assert len(written) == 13
+    assert "co2_budget" not in written["2030-REF"]
+
+
+def test_norway_stays_a_country_code_in_the_config_text():
+    loaded = yaml.safe_load(dump_text(build_config(2030)))
+    assert loaded["countries"][loaded["countries"].index("NO")] == "NO"
 
 
 def test_shadow_price_is_not_written_onto_the_reference():
@@ -145,11 +214,11 @@ def test_shadow_price_is_not_written_onto_the_reference():
 
 
 def test_selector_repeats_the_run_block(tmp_path):
-    path = _selector(tmp_path, 2025, "2025-REF")
+    path = _selector(tmp_path, 2030, "2030-REF")
     data = yaml.safe_load(path.read_text())
-    assert data["run"]["name"] == ["2025-REF"]
+    assert data["run"]["name"] == ["2030-REF"]
     assert data["run"]["prefix"] == "tmac"
-    assert data["run"]["scenarios"]["file"] == "tmac/scenarios/2025.yaml"
+    assert data["run"]["scenarios"]["file"] == "tmac/scenarios/2030.yaml"
 
 
 def test_shadow_price_is_the_negative_of_the_upper_bound_dual(tmp_path):

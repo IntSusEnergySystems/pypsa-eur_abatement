@@ -8,8 +8,8 @@ For each planning year the order is:
 
 1. Solve ``{year}-REF`` with the default PyPSA CO2 budget.
 2. Read the shadow price of ``CO2Limit-upper``.
-3. Write that price into the priced reference and the seven exclusions.
-4. Solve those eight runs. Each exclusion removes one technology.
+3. Write that price into the priced reference and the eleven exclusions.
+4. Solve those twelve runs. Each exclusion removes one technology.
 5. When the priced run finishes, write the technology-specific costs in ``tsmac``.
    The 2050 priced run also writes the four priced-horizon charts.
 6. Write the marginal abatement cost table and the two figures.
@@ -178,7 +178,7 @@ def main() -> None:
         "--year",
         type=_year_argument,
         action="append",
-        help="Planning year. Repeat to select several. Default: all six years.",
+        help="Planning year. Repeat to select several. Default: 2030, 2040 and 2050.",
     )
     parser.add_argument(
         "--cores",

@@ -4,9 +4,10 @@
 
 """Solve the combined SMAC removals, then write the Shapley costs.
 
-The priced system and the single-technology exclusions are read from TMAC.
-This command solves only coalitions that freeze two or more technologies.
-It does not solve TMAC, and it does not start unless invoked.
+The priced system and the eleven single-technology exclusions are read from
+TMAC. This command solves only coalitions that freeze two or more technologies,
+including the one coalition that freezes all eleven. It does not solve TMAC,
+and it does not start unless invoked. `pixi run study` solves both.
 
     pixi run smac
     pixi run smac-year year=2030

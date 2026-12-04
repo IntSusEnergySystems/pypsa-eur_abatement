@@ -25,6 +25,10 @@ COLORS = {
     "batteries": "#ff9da6",
     "electrolysis": "#17becf",
     "renovation": "#e45756",
+    "transmission": "#4c78a8",
+    "hydrogen": "#b279a2",
+    "co2": "#f5627f",
+    "heatpumps": "#f58518",
 }
 _SHORT = {
     "solar": "Solar",
@@ -34,6 +38,10 @@ _SHORT = {
     "batteries": "Batteries",
     "electrolysis": "Electrolysis",
     "renovation": "Renovation",
+    "transmission": "Grid",
+    "hydrogen": "Hydrogen",
+    "co2": "CO2",
+    "heatpumps": "Heat pumps",
 }
 
 
@@ -44,10 +52,10 @@ def figure_method() -> None:
     axis.set_xlim(0, 12)
     axis.set_ylim(0, 10)
     steps = (
-        (0.3, "All seven\navailable"),
-        (3.3, "Six\navailable"),
+        (0.3, "All eleven\navailable"),
+        (3.3, "Ten\navailable"),
         (6.3, "Fewer still\navailable"),
-        (9.3, "None of the seven\navailable"),
+        (9.3, "None of the eleven\navailable"),
     )
     for left, text in steps:
         _box(axis, left, 7.15, 2.4, 1.45, text, "#f4f1ea")
@@ -62,32 +70,33 @@ def figure_method() -> None:
         va="center",
         fontsize=9,
     )
-    _box(axis, 0.3, 4.15, 3.6, 1.7, "φC\naverage of the five ΔC\npositive: lower resource cost", "#f7e7c1")
-    _box(axis, 4.2, 4.15, 3.6, 1.7, "φE\naverage of the five ΔE\npositive: lower emissions", "#d9ead3")
+    _box(axis, 0.3, 4.15, 3.6, 1.7, "φC\naverage of the ten ΔC\npositive: lower resource cost", "#f7e7c1")
+    _box(axis, 4.2, 4.15, 3.6, 1.7, "φE\naverage of the ten ΔE\npositive: lower emissions", "#d9ead3")
     _box(axis, 8.1, 4.15, 3.6, 1.7, "Abatement cost\n−φC / φE\nnegative: cuts emissions\nand saves cost", "#d6e3f0")
     _box(axis, 0.3, 0.85, 3.6, 1.9, "Nothing frozen\nTMAC priced run\nread, not solved again", "#eeeeee")
     _box(axis, 4.2, 0.85, 3.6, 1.9, "One technology frozen\nTMAC exclusion\nread, not solved again", "#eeeeee")
     _box(axis, 8.1, 0.85, 3.6, 1.9, "Two or more frozen\nSMAC solve\nnew investment only", "#eeeeee")
-    figure.suptitle("Shapley abatement cost: one removal order, then the average of five", fontsize=13)
+    figure.suptitle("Shapley abatement cost: one removal order, then the average of ten", fontsize=13)
     figure.tight_layout()
     _save(figure, "figure_method.png")
 
 
 def figure_removal_orders() -> None:
-    """The five shared removal orders. Each cell is the technology removed at that step."""
+    """The shared removal orders. Each cell is the technology removed at that step."""
     orders = removal_orders()
-    figure, axis = plt.subplots(figsize=(11.2, 4.2))
+    width = len(orders[0])
+    figure, axis = plt.subplots(figsize=(max(11.2, width * 1.15), 0.55 * len(orders) + 1.6))
     for row, order in enumerate(orders):
         for column, technology in enumerate(order):
             axis.add_patch(
                 plt.Rectangle((column, row), 1, 1, facecolor=COLORS[technology], edgecolor="white", linewidth=2)
             )
-            axis.text(column + 0.5, row + 0.5, _SHORT[technology], ha="center", va="center", fontsize=8)
-    axis.set_xlim(0, 7)
+            axis.text(column + 0.5, row + 0.5, _SHORT[technology], ha="center", va="center", fontsize=7)
+    axis.set_xlim(0, width)
     axis.set_ylim(0, len(orders))
     axis.invert_yaxis()
-    axis.set_xticks([item + 0.5 for item in range(7)])
-    axis.set_xticklabels([f"Step {item}" for item in range(1, 8)])
+    axis.set_xticks([item + 0.5 for item in range(width)])
+    axis.set_xticklabels([f"Step {item}" for item in range(1, width + 1)])
     axis.set_yticks([item + 0.5 for item in range(len(orders))])
     axis.set_yticklabels([f"Order {item}" for item in range(1, len(orders) + 1)])
     axis.tick_params(length=0)
@@ -167,7 +176,7 @@ def _contribution_bars(frame: pd.DataFrame, year: int) -> None:
 
 
 def _marginal_spread(marginals: pd.DataFrame, year: int) -> None:
-    """The five removal-order results that are averaged for each technology."""
+    """The removal-order results that are averaged for each technology."""
     figure, axes = plt.subplots(1, 2, figsize=(11.2, 4.8))
     positions = {key: index for index, key in enumerate(TECHNOLOGIES)}
     for row in marginals.itertuples(index=False):
@@ -189,7 +198,7 @@ def _marginal_spread(marginals: pd.DataFrame, year: int) -> None:
         axis.set_xticklabels([_SHORT[key] for key in TECHNOLOGIES], rotation=20, ha="right")
         axis.set_ylabel(ylabel)
         axis.grid(True, axis="y", linewidth=0.3)
-    figure.suptitle(f"{year} five marginal results and their average", fontsize=12)
+    figure.suptitle(f"{year} marginal results and their average", fontsize=12)
     figure.tight_layout()
     _save(figure, f"figure_marginals_{year}.png")
 

@@ -1528,23 +1528,27 @@ if __name__ == "__main__":
 
         apply_existing_gas(n, int(str(planning_horizons)))
 
-    if tmac_cfg.get("enable"):
-        from tmac.exclude import allow_nuclear_expansion, exclude_technology
+    if tmac_cfg.get("enable") or smac_cfg.get("enable"):
+        from tmac.exclude import (
+            allow_nuclear_expansion,
+            allow_transmission_expansion,
+            exclude_technology,
+        )
 
         allow_nuclear_expansion(n)
-        if tmac_cfg.get("exclude"):
-            exclude_technology(n, tmac_cfg["exclude"])
-
-    if smac_cfg.get("enable"):
-        from tmac.exclude import allow_nuclear_expansion, exclude_technology
-
-        allow_nuclear_expansion(n)
-        excluded = smac_cfg.get("exclude") or []
+        if smac_cfg.get("enable"):
+            excluded = smac_cfg.get("exclude") or []
+        else:
+            excluded = tmac_cfg.get("exclude") or []
         if isinstance(excluded, str):
             excluded = [excluded]
+        excluded = [name for name in excluded if name]
         for name in excluded:
-            if name:
-                exclude_technology(n, name)
+            exclude_technology(n, name)
+        # The priced system and every coalition that still has transmission
+        # use the same 50% cap, so those networks stay valid Shapley members.
+        if "transmission" not in {str(name).strip().lower() for name in excluded}:
+            allow_transmission_expansion(n)
 
     # Determine solve mode
     rolling_horizon = cf_solving["rolling_horizon"]

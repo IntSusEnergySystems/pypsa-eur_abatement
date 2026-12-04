@@ -7,8 +7,8 @@
 The year config does not set a CO2 budget, so the reference keeps the default
 PyPSA budget (a fraction of 1990). The priced reference and the exclusions
 set that budget to null. Their carbon price is filled in after the reference
-solve. Costs follow that planning year's technology-data file. The nine runs
-of a year therefore share one cost file.
+solve. Costs follow that planning year's technology-data file. The thirteen
+runs of a year therefore share one cost file.
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ from tmac.common import (
     TMAC_DIR,
     YEARS,
     config_path,
+    dump_text,
     dump_yaml,
     exclusion_name,
     priced_name,
@@ -118,24 +119,18 @@ def write_year(year: int) -> None:
     header = (
         f"# Technology marginal abatement costs for planning year {year}.\n"
         "# The reference keeps the default PyPSA CO2 budget, a fraction of 1990.\n"
-        "# The priced reference and the seven exclusions have no CO2 constraint.\n"
+        "# The priced reference and the eleven exclusions have no CO2 constraint.\n"
         "# Their carbon price is written here after the reference has been solved.\n"
-        "# Costs, demand, weather and the network stay fixed across the nine runs.\n"
+        "# Costs, demand, weather and the network stay fixed across the thirteen runs.\n"
+        "# Existing AC lines and DC links may expand by 50%, except in NO-TRANSMISSION.\n"
         f"# Technology costs come from the {year} technology-data file.\n"
         "# Nuclear may expand above today's fleet. The nuclear exclusion freezes that.\n"
         f"#   pixi run tmac-year year={year}\n"
     )
     path = config_path(year)
     path.parent.mkdir(parents=True, exist_ok=True)
-    body = _dump(build_config(year))
-    path.write_text(header + body, encoding="utf-8")
+    path.write_text(header + dump_text(build_config(year)), encoding="utf-8")
     dump_yaml(scenario_path(year), build_scenarios(year))
-
-
-def _dump(data: dict) -> str:
-    import yaml
-
-    return yaml.safe_dump(data, sort_keys=False, default_flow_style=False)
 
 
 def write_matrix() -> None:

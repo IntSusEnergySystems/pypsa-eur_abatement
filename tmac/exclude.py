@@ -34,7 +34,20 @@ TECHNOLOGIES: dict[str, dict[str, tuple[str, ...]]] = {
     },
     "electrolysis": {"links": ("H2 Electrolysis",)},
     "renovation": {"generators": ("retrofitting",)},
+    # Existing AC lines and DC links. A new corridor with no capacity stays closed.
+    "transmission": {"lines": True, "links": ("DC",)},
+    # New pipelines, pipelines converted from gas, and hydrogen stores, together.
+    "hydrogen": {
+        "links": ("H2 pipeline", "H2 pipeline retrofitted"),
+        "stores": ("H2 Store",),
+    },
+    "co2": {"links": ("CO2 pipeline",)},
+    # Building and district heat pumps. The carrier name contains "heat pump".
+    "heatpumps": {"link_contains": ("heat pump",)},
 }
+
+# When transmission stays available, each existing line may grow by half.
+TRANSMISSION_EXPANSION = 1.5
 
 
 def _installed(table, chosen, nominal: str, minimum: str, extendable: str):
@@ -51,20 +64,58 @@ def _installed(table, chosen, nominal: str, minimum: str, extendable: str):
     return installed.fillna(0.0)
 
 
-def _freeze(table, carriers: tuple[str, ...], nominal: str, extendable: str, maximum: str, minimum: str) -> int:
-    if table is None or len(table) == 0 or "carrier" not in table.columns:
-        return 0
-    chosen = table.index[table["carrier"].isin(carriers)]
-    if len(chosen) == 0:
+def _freeze_rows(table, chosen, nominal: str, extendable: str, maximum: str, minimum: str) -> int:
+    if table is None or len(chosen) == 0:
         return 0
     installed = _installed(table, chosen, nominal, minimum, extendable)
     table.loc[chosen, nominal] = installed
-    if extendable in table.columns:
-        table.loc[chosen, extendable] = False
-    if maximum in table.columns:
-        table.loc[chosen, maximum] = installed
-    if minimum in table.columns:
-        table.loc[chosen, minimum] = installed
+    if extendable not in table.columns:
+        table[extendable] = False
+    table.loc[chosen, extendable] = False
+    if maximum not in table.columns:
+        table[maximum] = installed
+    table.loc[chosen, maximum] = installed
+    if minimum not in table.columns:
+        table[minimum] = installed
+    table.loc[chosen, minimum] = installed
+    return int(len(chosen))
+
+
+def _freeze(table, carriers: tuple[str, ...], nominal: str, extendable: str, maximum: str, minimum: str) -> int:
+    if table is None or len(table) == 0 or "carrier" not in table.columns or not carriers:
+        return 0
+    chosen = table.index[table["carrier"].isin(carriers)]
+    return _freeze_rows(table, chosen, nominal, extendable, maximum, minimum)
+
+
+def _expand_rows(table, chosen, nominal: str, extendable: str, maximum: str, minimum: str, factor: float) -> int:
+    """Let assets with today's capacity grow to ``factor`` times that capacity.
+
+    A component with nothing installed stays closed. Expansion is a share of
+    the fleet that is already there, not a licence to open an empty corridor.
+    """
+    if table is None or len(chosen) == 0:
+        return 0
+    installed = _installed(table, chosen, nominal, minimum, extendable)
+    if extendable not in table.columns:
+        table[extendable] = False
+    if maximum not in table.columns:
+        table[maximum] = installed
+    if minimum not in table.columns:
+        table[minimum] = installed
+    grow = installed > 0
+    hold = ~grow
+    if bool(grow.any()):
+        growing = installed.index[grow]
+        table.loc[growing, maximum] = installed.loc[growing] * factor
+        table.loc[growing, minimum] = installed.loc[growing]
+        table.loc[growing, extendable] = True
+    if bool(hold.any()):
+        closed = installed.index[hold]
+        table.loc[closed, nominal] = 0.0
+        table.loc[closed, maximum] = 0.0
+        table.loc[closed, minimum] = 0.0
+        table.loc[closed, extendable] = False
     return int(len(chosen))
 
 
@@ -103,6 +154,40 @@ def allow_nuclear_expansion(network) -> int:
     return opened
 
 
+def allow_transmission_expansion(network) -> int:
+    """Cap every existing AC line and DC link at 50% above today's capacity."""
+    opened = 0
+    lines = getattr(network, "lines", None)
+    if lines is not None and len(lines):
+        opened += _expand_rows(
+            lines, lines.index, "s_nom", "s_nom_extendable", "s_nom_max", "s_nom_min", TRANSMISSION_EXPANSION
+        )
+    links = getattr(network, "links", None)
+    if links is not None and len(links) and "carrier" in links.columns:
+        direct = links.index[links["carrier"] == "DC"]
+        opened += _expand_rows(
+            links, direct, "p_nom", "p_nom_extendable", "p_nom_max", "p_nom_min", TRANSMISSION_EXPANSION
+        )
+    if opened:
+        logger.info(
+            "Limited AC and DC expansion to 50%% above today's capacity on %s components.",
+            opened,
+        )
+    return opened
+
+
+def _links_containing(network, fragments: tuple[str, ...]):
+    links = getattr(network, "links", None)
+    if links is None or len(links) == 0 or "carrier" not in links.columns or not fragments:
+        return []
+    chosen = []
+    for name, carrier in links["carrier"].items():
+        text = str(carrier)
+        if any(fragment in text for fragment in fragments):
+            chosen.append(name)
+    return chosen
+
+
 def exclude_technology(network, name: str) -> int:
     """Stop new investment in ``name``. Returns how many components were frozen."""
     key = str(name).strip().lower()
@@ -114,8 +199,20 @@ def exclude_technology(network, name: str) -> int:
     frozen = 0
     frozen += _freeze(network.generators, spec.get("generators", ()), "p_nom", "p_nom_extendable", "p_nom_max", "p_nom_min")
     frozen += _freeze(network.links, spec.get("links", ()), "p_nom", "p_nom_extendable", "p_nom_max", "p_nom_min")
+    frozen += _freeze_rows(
+        network.links,
+        _links_containing(network, spec.get("link_contains", ())),
+        "p_nom",
+        "p_nom_extendable",
+        "p_nom_max",
+        "p_nom_min",
+    )
     frozen += _freeze(network.storage_units, spec.get("storage_units", ()), "p_nom", "p_nom_extendable", "p_nom_max", "p_nom_min")
     frozen += _freeze(network.stores, spec.get("stores", ()), "e_nom", "e_nom_extendable", "e_nom_max", "e_nom_min")
+    if spec.get("lines"):
+        lines = getattr(network, "lines", None)
+        if lines is not None and len(lines):
+            frozen += _freeze_rows(lines, lines.index, "s_nom", "s_nom_extendable", "s_nom_max", "s_nom_min")
     if frozen == 0:
         raise ValueError(f"No components found for technology {key!r}.")
     logger.info(

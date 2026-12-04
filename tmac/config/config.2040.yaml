@@ -1,10 +1,11 @@
 # Technology marginal abatement costs for planning year 2040.
 # The reference keeps the default PyPSA CO2 budget, a fraction of 1990.
-# The priced reference and the seven exclusions have no CO2 constraint.
+# The priced reference and the eleven exclusions have no CO2 constraint.
 # Their carbon price is written here after the reference has been solved.
-# Costs, demand, weather and the network stay fixed across the nine runs.
-# Nuclear may expand above today's fleet. The nuclear exclusion freezes that.
+# Costs, demand, weather and the network stay fixed across the thirteen runs.
+# Existing AC lines and DC links may expand by 50%, except in NO-TRANSMISSION.
 # Technology costs come from the 2040 technology-data file.
+# Nuclear may expand above today's fleet. The nuclear exclusion freezes that.
 #   pixi run tmac-year year=2040
 foresight: overnight
 planning_horizons:
@@ -13,6 +14,7 @@ countries:
 - AT
 - BE
 - BG
+- CH
 - CZ
 - DE
 - DK
@@ -20,14 +22,17 @@ countries:
 - ES
 - FI
 - FR
+- GB
 - GR
 - HR
 - HU
+- IE
 - IT
 - LT
 - LU
 - LV
 - NL
+- 'NO'
 - PL
 - PT
 - RO
@@ -48,6 +53,18 @@ sector:
     CCGT: gas
     coal: coal
     oil: oil
+electricity:
+  extendable_carriers:
+    Generator:
+    - solar
+    - solar-hsat
+    - onwind
+    - offwind-ac
+    - offwind-dc
+    - offwind-float
+    - OCGT
+    - CCGT
+    - nuclear
 atlite:
   default_cutout: europe-2013-sarah3-era5
 clustering:
@@ -68,18 +85,6 @@ solving:
   solver_options:
     gurobi-default:
       threads: 8
-electricity:
-  extendable_carriers:
-    Generator:
-    - solar
-    - solar-hsat
-    - onwind
-    - offwind-ac
-    - offwind-dc
-    - offwind-float
-    - OCGT
-    - CCGT
-    - nuclear
 tmac:
   enable: true
   co2_price: null
