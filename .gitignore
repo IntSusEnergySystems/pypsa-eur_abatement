@@ -109,3 +109,10 @@ macc/**/*.csv
 !macc/data/*.csv
 !macc/pathways/*.csv
 !macc/scenario_matrix.csv
+
+# generated TMAC, TSMAC and SMAC tables
+smac/results/*.csv
+smac/coalitions.csv
+tmac/results/*.csv
+tmac/scenario_matrix.csv
+tsmac/results/*.csv

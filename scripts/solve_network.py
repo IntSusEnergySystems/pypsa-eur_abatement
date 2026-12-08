@@ -1528,7 +1528,11 @@ if __name__ == "__main__":
 
         apply_existing_gas(n, int(str(planning_horizons)))
 
-    if tmac_cfg.get("enable") or smac_cfg.get("enable"):
+    if tmac_cfg.get("freeze_investment"):
+        from tmac.exclude import freeze_all_investment
+
+        freeze_all_investment(n)
+    elif tmac_cfg.get("enable") or smac_cfg.get("enable"):
         from tmac.exclude import (
             allow_nuclear_expansion,
             allow_transmission_expansion,

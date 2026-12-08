@@ -1,0 +1,9 @@
+2025-HISTORIC:
+  co2_budget:
+    upper: null
+    lower: null
+  tmac:
+    enable: true
+    co2_price: null
+    exclude: null
+    freeze_investment: true

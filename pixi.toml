@@ -45,6 +45,7 @@ update-dags = """
 """
 
 tmac = "python -m tmac.run"
+tmac-historic = "python -m tmac.historic"
 tsmac = "python -m tsmac.run"
 smac = "python -m smac.run"
 study = "python -m study.run"

@@ -496,28 +496,44 @@ def _horizon_wedges(
     return pd.DataFrame(rows)
 
 
-def figure_priced_macc() -> None:
-    """Emissions of every later priced year against the first priced year.
+def _horizon_path(year: int):
+    from tmac.common import HISTORIC_NAME, HISTORIC_YEAR
 
-    The abatement-cost charts place a later year at
-    (C_year - C_first) / (E_first - E_year) and leave the first year undrawn.
-    The shadow-price charts use that year's reference CO2 price. Each pair has
-    one chart for added annual investment and one for the operating-cost change.
+    if year == HISTORIC_YEAR:
+        return solved_network_path(HISTORIC_NAME)
+    return solved_network_path(priced_name(year))
+
+
+def figure_priced_macc() -> None:
+    """Emissions of 2030, 2040 and 2050 against the 2025 historic system.
+
+    The 2025 run keeps today's capacity and has no CO2 limit. The abatement-cost
+    charts place a later year at (C_year - C_2025) / (E_2025 - E_year) and leave
+    2025 undrawn. The shadow-price charts use that year's reference CO2 price,
+    with 2025 at zero. Each pair has one chart for added annual investment and
+    one for the operating-cost change.
     """
-    from tmac.common import YEARS
+    from tmac.common import HISTORIC_YEAR, YEARS
     from tmac.metrics import annual_co2_tonnes, resource_cost
 
-    solved = [year for year in YEARS if solved_network_path(priced_name(year)).exists()]
-    if len(solved) < 2:
-        print("Leave the priced-horizon chart out: at least two priced runs are required.", flush=True)
+    if not _horizon_path(HISTORIC_YEAR).exists():
+        print(
+            "Leave the priced-horizon chart out: the 2025 historic run is not solved.",
+            flush=True,
+        )
         return
-    baseline_year = solved[0]
+    solved = [HISTORIC_YEAR]
+    solved.extend(year for year in YEARS if solved_network_path(priced_name(year)).exists())
+    if len(solved) < 2:
+        print("Leave the priced-horizon chart out: a priced run after 2025 is required.", flush=True)
+        return
+    baseline_year = HISTORIC_YEAR
     rows = []
     co2 = {}
     generation = {}
     operating_groups = {}
     for year in solved:
-        network = pypsa.Network(solved_network_path(priced_name(year)))
+        network = pypsa.Network(_horizon_path(year))
         operating_groups[year] = opex_by_group(network)
         rows.append(
             {
@@ -530,7 +546,8 @@ def figure_priced_macc() -> None:
         )
         co2[year] = _priced_link_co2(network)
         generation[year] = _priced_power_generation(network)
-        print(f"Read {year}-PRICE for the horizon chart", flush=True)
+        label = "HISTORIC" if year == baseline_year else "PRICE"
+        print(f"Read {year}-{label} for the horizon chart", flush=True)
     base = next(row for row in rows if row["year"] == baseline_year)
     points = []
     for row in rows:

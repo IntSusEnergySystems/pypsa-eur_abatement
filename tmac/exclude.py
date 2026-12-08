@@ -221,3 +221,70 @@ def exclude_technology(network, name: str) -> int:
         key,
     )
     return frozen
+
+
+def _without_rows(table, skip: set[str]):
+    if table is None or len(table) == 0:
+        return []
+    chosen = []
+    carriers = table["carrier"].astype(str) if "carrier" in table.columns else None
+    for name in table.index:
+        if str(name) in skip:
+            continue
+        if carriers is not None and carriers.at[name] in skip:
+            continue
+        chosen.append(name)
+    return chosen
+
+
+def freeze_all_investment(network) -> int:
+    """Fix every technology at the capacity already built.
+
+    Load shedding and the atmosphere CO2 store stay free. The process-emissions
+    vent stays free so industrial CO2 can still reach the atmosphere. Process
+    emissions capture is frozen with the rest of the fleet. A component with
+    nothing installed stays closed, so no new plant can appear.
+    """
+    from tmac.common import ATMOSPHERE_STORE
+
+    skip = {"load", ATMOSPHERE_STORE}
+    link_skip = skip | {"process emissions"}
+    frozen = 0
+    frozen += _freeze_rows(
+        getattr(network, "generators", None),
+        _without_rows(getattr(network, "generators", None), skip),
+        "p_nom",
+        "p_nom_extendable",
+        "p_nom_max",
+        "p_nom_min",
+    )
+    frozen += _freeze_rows(
+        getattr(network, "links", None),
+        _without_rows(getattr(network, "links", None), link_skip),
+        "p_nom",
+        "p_nom_extendable",
+        "p_nom_max",
+        "p_nom_min",
+    )
+    frozen += _freeze_rows(
+        getattr(network, "storage_units", None),
+        _without_rows(getattr(network, "storage_units", None), skip),
+        "p_nom",
+        "p_nom_extendable",
+        "p_nom_max",
+        "p_nom_min",
+    )
+    frozen += _freeze_rows(
+        getattr(network, "stores", None),
+        _without_rows(getattr(network, "stores", None), skip),
+        "e_nom",
+        "e_nom_extendable",
+        "e_nom_max",
+        "e_nom_min",
+    )
+    lines = getattr(network, "lines", None)
+    if lines is not None and len(lines):
+        frozen += _freeze_rows(lines, lines.index, "s_nom", "s_nom_extendable", "s_nom_max", "s_nom_min")
+    if frozen:
+        logger.info("Froze every technology at today's capacity on %s components.", frozen)
+    return frozen

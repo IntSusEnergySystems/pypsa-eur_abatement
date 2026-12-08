@@ -1,0 +1,101 @@
+# Historic 2025 system for the horizon abatement charts.
+# One run. No CO2 constraint and no carbon price.
+# Every technology stays at today's capacity. Nothing new can be built.
+# Countries, weather year and the 6 hour step match the other TMAC runs.
+#   pixi run tmac-historic
+foresight: overnight
+planning_horizons:
+- 2025
+countries:
+- AT
+- BE
+- BG
+- CH
+- CZ
+- DE
+- DK
+- EE
+- ES
+- FI
+- FR
+- GB
+- GR
+- HR
+- HU
+- IE
+- IT
+- LT
+- LU
+- LV
+- NL
+- 'NO'
+- PL
+- PT
+- RO
+- SE
+- SI
+- SK
+snapshots:
+  start: 2013-01-01 00:00
+  end: 2013-12-31 23:00
+costs:
+  year: 2025
+  emission_prices:
+    enable: false
+    co2: 0.0
+sector:
+  conventional_generation:
+    OCGT: gas
+    CCGT: gas
+    coal: coal
+    oil: oil
+electricity:
+  extendable_carriers:
+    Generator:
+    - solar
+    - solar-hsat
+    - onwind
+    - offwind-ac
+    - offwind-dc
+    - offwind-float
+    - OCGT
+    - CCGT
+    - nuclear
+atlite:
+  default_cutout: europe-2013-sarah3-era5
+clustering:
+  mode: administrative
+  administrative:
+    level: 0
+  temporal:
+    averaging: 6h
+    segmentation: false
+    representative: false
+solving:
+  options:
+    noisy_costs: false
+    load_shedding:
+      enable: true
+    model_kwargs:
+      solver_dir: resources/tmac/solver-tmp
+  solver_options:
+    gurobi-default:
+      threads: 8
+tmac:
+  enable: true
+  co2_price: null
+  exclude: null
+  freeze_investment: true
+data:
+  costs:
+    source: archive
+    version: v0.16.0
+run:
+  prefix: tmac
+  name: all
+  scenarios:
+    enable: true
+    file: tmac/scenarios/2025.yaml
+  shared_resources:
+    policy: base
+  default_target_rule: all

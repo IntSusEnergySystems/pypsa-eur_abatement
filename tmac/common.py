@@ -71,6 +71,10 @@ RESULTS_PREFIX = "tmac"
 ATMOSPHERE_BUS = "co2 atmosphere"
 ATMOSPHERE_STORE = "co2 atmosphere"
 
+# One 2025 run. It keeps historic capacity and is the baseline of the horizon charts.
+HISTORIC_YEAR = 2025
+HISTORIC_NAME = "2025-HISTORIC"
+
 # One exclusion per run. The key is what the scenario config stores.
 # Transmission, the hydrogen network, the CO2 network and heat pumps are the
 # same groups the Shapley sample removes.

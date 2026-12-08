@@ -145,6 +145,43 @@ def write_matrix() -> None:
                 writer.writerow([year, exclusion_name(year, label), "exclusion", key])
 
 
+def write_historic() -> None:
+    """One 2025 scenario: historic capacity, no new investment, no CO2 limit."""
+    from tmac.common import HISTORIC_NAME, HISTORIC_YEAR
+
+    config = build_config(HISTORIC_YEAR)
+    config["tmac"] = {
+        "enable": True,
+        "co2_price": None,
+        "exclude": None,
+        "freeze_investment": True,
+    }
+    config["run"]["scenarios"]["file"] = f"tmac/scenarios/{HISTORIC_YEAR}.yaml"
+    header = (
+        f"# Historic {HISTORIC_YEAR} system for the horizon abatement charts.\n"
+        "# One run. No CO2 constraint and no carbon price.\n"
+        "# Every technology stays at today's capacity. Nothing new can be built.\n"
+        "# Countries, weather year and the 6 hour step match the other TMAC runs.\n"
+        "#   pixi run tmac-historic\n"
+    )
+    path = config_path(HISTORIC_YEAR)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(header + dump_text(config), encoding="utf-8")
+    scenario = {
+        HISTORIC_NAME: {
+            "co2_budget": {"upper": None, "lower": None},
+            "tmac": {
+                "enable": True,
+                "co2_price": None,
+                "exclude": None,
+                "freeze_investment": True,
+            },
+        }
+    }
+    dump_yaml(scenario_path(HISTORIC_YEAR), scenario)
+    print(f"Wrote {path.name} and {scenario_path(HISTORIC_YEAR).name}.", flush=True)
+
+
 def main() -> None:
     CONFIG_DIR.mkdir(parents=True, exist_ok=True)
     SCENARIO_DIR.mkdir(parents=True, exist_ok=True)

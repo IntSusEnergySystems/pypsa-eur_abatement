@@ -5,7 +5,7 @@
     lower: null
   tmac:
     enable: true
-    co2_price: 62.62134326963229
+    co2_price: null
     exclude: null
 2030-NO-SOLAR:
   co2_budget:
@@ -13,7 +13,7 @@
     lower: null
   tmac:
     enable: true
-    co2_price: 62.62134326963229
+    co2_price: null
     exclude: solar
 2030-NO-ONWIND:
   co2_budget:
@@ -21,7 +21,7 @@
     lower: null
   tmac:
     enable: true
-    co2_price: 62.62134326963229
+    co2_price: null
     exclude: onwind
 2030-NO-OFFWIND:
   co2_budget:
@@ -29,7 +29,7 @@
     lower: null
   tmac:
     enable: true
-    co2_price: 62.62134326963229
+    co2_price: null
     exclude: offwind
 2030-NO-NUCLEAR:
   co2_budget:
@@ -37,7 +37,7 @@
     lower: null
   tmac:
     enable: true
-    co2_price: 62.62134326963229
+    co2_price: null
     exclude: nuclear
 2030-NO-BATTERIES:
   co2_budget:
@@ -45,7 +45,7 @@
     lower: null
   tmac:
     enable: true
-    co2_price: 62.62134326963229
+    co2_price: null
     exclude: batteries
 2030-NO-ELECTROLYSIS:
   co2_budget:
@@ -53,7 +53,7 @@
     lower: null
   tmac:
     enable: true
-    co2_price: 62.62134326963229
+    co2_price: null
     exclude: electrolysis
 2030-NO-RENOVATION:
   co2_budget:
@@ -61,7 +61,7 @@
     lower: null
   tmac:
     enable: true
-    co2_price: 62.62134326963229
+    co2_price: null
     exclude: renovation
 2030-NO-TRANSMISSION:
   co2_budget:
@@ -69,7 +69,7 @@
     lower: null
   tmac:
     enable: true
-    co2_price: 62.62134326963229
+    co2_price: null
     exclude: transmission
 2030-NO-HYDROGEN:
   co2_budget:
@@ -77,7 +77,7 @@
     lower: null
   tmac:
     enable: true
-    co2_price: 62.62134326963229
+    co2_price: null
     exclude: hydrogen
 2030-NO-CO2:
   co2_budget:
@@ -85,7 +85,7 @@
     lower: null
   tmac:
     enable: true
-    co2_price: 62.62134326963229
+    co2_price: null
     exclude: co2
 2030-NO-HEATPUMPS:
   co2_budget:
@@ -93,5 +93,5 @@
     lower: null
   tmac:
     enable: true
-    co2_price: 62.62134326963229
+    co2_price: null
     exclude: heatpumps

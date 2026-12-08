@@ -1,2 +1,1204 @@
-# 2040 has no TMAC carbon price. Solve the TMAC reference before generating SMAC.
-{}
+2040-SMAC-hydrogen+onwind:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - hydrogen
+    - onwind
+2040-SMAC-hydrogen+onwind+renovation:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - hydrogen
+    - onwind
+    - renovation
+2040-SMAC-hydrogen+onwind+renovation+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - hydrogen
+    - onwind
+    - renovation
+    - solar
+2040-SMAC-electrolysis+hydrogen+onwind+renovation+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - electrolysis
+    - hydrogen
+    - onwind
+    - renovation
+    - solar
+2040-SMAC-electrolysis+hydrogen+nuclear+onwind+renovation+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - electrolysis
+    - hydrogen
+    - nuclear
+    - onwind
+    - renovation
+    - solar
+2040-SMAC-electrolysis+hydrogen+nuclear+onwind+renovation+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - electrolysis
+    - hydrogen
+    - nuclear
+    - onwind
+    - renovation
+    - solar
+    - transmission
+2040-SMAC-electrolysis+heatpumps+hydrogen+nuclear+onwind+renovation+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - electrolysis
+    - heatpumps
+    - hydrogen
+    - nuclear
+    - onwind
+    - renovation
+    - solar
+    - transmission
+2040-SMAC-co2+electrolysis+heatpumps+hydrogen+nuclear+onwind+renovation+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - co2
+    - electrolysis
+    - heatpumps
+    - hydrogen
+    - nuclear
+    - onwind
+    - renovation
+    - solar
+    - transmission
+2040-SMAC-co2+electrolysis+heatpumps+hydrogen+nuclear+offwind+onwind+renovation+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - co2
+    - electrolysis
+    - heatpumps
+    - hydrogen
+    - nuclear
+    - offwind
+    - onwind
+    - renovation
+    - solar
+    - transmission
+2040-SMAC-batteries+co2+electrolysis+heatpumps+hydrogen+nuclear+offwind+onwind+renovation+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - electrolysis
+    - heatpumps
+    - hydrogen
+    - nuclear
+    - offwind
+    - onwind
+    - renovation
+    - solar
+    - transmission
+2040-SMAC-batteries+co2:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+2040-SMAC-batteries+co2+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - transmission
+2040-SMAC-batteries+co2+onwind+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - onwind
+    - transmission
+2040-SMAC-batteries+co2+electrolysis+onwind+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - electrolysis
+    - onwind
+    - transmission
+2040-SMAC-batteries+co2+electrolysis+onwind+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - electrolysis
+    - onwind
+    - solar
+    - transmission
+2040-SMAC-batteries+co2+electrolysis+offwind+onwind+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - electrolysis
+    - offwind
+    - onwind
+    - solar
+    - transmission
+2040-SMAC-batteries+co2+electrolysis+hydrogen+offwind+onwind+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - electrolysis
+    - hydrogen
+    - offwind
+    - onwind
+    - solar
+    - transmission
+2040-SMAC-batteries+co2+electrolysis+hydrogen+offwind+onwind+renovation+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - electrolysis
+    - hydrogen
+    - offwind
+    - onwind
+    - renovation
+    - solar
+    - transmission
+2040-SMAC-batteries+co2+electrolysis+hydrogen+nuclear+offwind+onwind+renovation+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - electrolysis
+    - hydrogen
+    - nuclear
+    - offwind
+    - onwind
+    - renovation
+    - solar
+    - transmission
+2040-SMAC-offwind+renovation:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - offwind
+    - renovation
+2040-SMAC-nuclear+offwind+renovation:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - nuclear
+    - offwind
+    - renovation
+2040-SMAC-nuclear+offwind+renovation+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - nuclear
+    - offwind
+    - renovation
+    - solar
+2040-SMAC-electrolysis+nuclear+offwind+renovation+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - electrolysis
+    - nuclear
+    - offwind
+    - renovation
+    - solar
+2040-SMAC-electrolysis+nuclear+offwind+renovation+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - electrolysis
+    - nuclear
+    - offwind
+    - renovation
+    - solar
+    - transmission
+2040-SMAC-electrolysis+heatpumps+nuclear+offwind+renovation+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - electrolysis
+    - heatpumps
+    - nuclear
+    - offwind
+    - renovation
+    - solar
+    - transmission
+2040-SMAC-batteries+electrolysis+heatpumps+nuclear+offwind+renovation+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - electrolysis
+    - heatpumps
+    - nuclear
+    - offwind
+    - renovation
+    - solar
+    - transmission
+2040-SMAC-batteries+electrolysis+heatpumps+nuclear+offwind+onwind+renovation+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - electrolysis
+    - heatpumps
+    - nuclear
+    - offwind
+    - onwind
+    - renovation
+    - solar
+    - transmission
+2040-SMAC-batteries+electrolysis+heatpumps+hydrogen+nuclear+offwind+onwind+renovation+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - electrolysis
+    - heatpumps
+    - hydrogen
+    - nuclear
+    - offwind
+    - onwind
+    - renovation
+    - solar
+    - transmission
+2040-SMAC-batteries+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - transmission
+2040-SMAC-batteries+offwind+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - offwind
+    - transmission
+2040-SMAC-batteries+heatpumps+offwind+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - heatpumps
+    - offwind
+    - transmission
+2040-SMAC-batteries+heatpumps+offwind+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - heatpumps
+    - offwind
+    - solar
+    - transmission
+2040-SMAC-batteries+heatpumps+offwind+renovation+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - heatpumps
+    - offwind
+    - renovation
+    - solar
+    - transmission
+2040-SMAC-batteries+heatpumps+offwind+onwind+renovation+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - heatpumps
+    - offwind
+    - onwind
+    - renovation
+    - solar
+    - transmission
+2040-SMAC-batteries+co2+heatpumps+offwind+onwind+renovation+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - heatpumps
+    - offwind
+    - onwind
+    - renovation
+    - solar
+    - transmission
+2040-SMAC-batteries+co2+heatpumps+nuclear+offwind+onwind+renovation+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - heatpumps
+    - nuclear
+    - offwind
+    - onwind
+    - renovation
+    - solar
+    - transmission
+2040-SMAC-batteries+co2+electrolysis+heatpumps+nuclear+offwind+onwind+renovation+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - electrolysis
+    - heatpumps
+    - nuclear
+    - offwind
+    - onwind
+    - renovation
+    - solar
+    - transmission
+2040-SMAC-heatpumps+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - heatpumps
+    - transmission
+2040-SMAC-heatpumps+onwind+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - heatpumps
+    - onwind
+    - transmission
+2040-SMAC-batteries+heatpumps+onwind+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - heatpumps
+    - onwind
+    - transmission
+2040-SMAC-batteries+heatpumps+onwind+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - heatpumps
+    - onwind
+    - solar
+    - transmission
+2040-SMAC-batteries+co2+heatpumps+onwind+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - heatpumps
+    - onwind
+    - solar
+    - transmission
+2040-SMAC-batteries+co2+heatpumps+hydrogen+onwind+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - heatpumps
+    - hydrogen
+    - onwind
+    - solar
+    - transmission
+2040-SMAC-batteries+co2+heatpumps+hydrogen+offwind+onwind+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - heatpumps
+    - hydrogen
+    - offwind
+    - onwind
+    - solar
+    - transmission
+2040-SMAC-batteries+co2+electrolysis+heatpumps+hydrogen+offwind+onwind+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - electrolysis
+    - heatpumps
+    - hydrogen
+    - offwind
+    - onwind
+    - solar
+    - transmission
+2040-SMAC-batteries+co2+electrolysis+heatpumps+hydrogen+nuclear+offwind+onwind+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - electrolysis
+    - heatpumps
+    - hydrogen
+    - nuclear
+    - offwind
+    - onwind
+    - solar
+    - transmission
+2040-SMAC-offwind+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - offwind
+    - transmission
+2040-SMAC-electrolysis+offwind+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - electrolysis
+    - offwind
+    - transmission
+2040-SMAC-electrolysis+offwind+renovation+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - electrolysis
+    - offwind
+    - renovation
+    - transmission
+2040-SMAC-electrolysis+heatpumps+offwind+renovation+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - electrolysis
+    - heatpumps
+    - offwind
+    - renovation
+    - transmission
+2040-SMAC-batteries+electrolysis+heatpumps+offwind+renovation+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - electrolysis
+    - heatpumps
+    - offwind
+    - renovation
+    - transmission
+2040-SMAC-batteries+electrolysis+heatpumps+offwind+renovation+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - electrolysis
+    - heatpumps
+    - offwind
+    - renovation
+    - solar
+    - transmission
+2040-SMAC-batteries+co2+electrolysis+heatpumps+nuclear+offwind+renovation+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - electrolysis
+    - heatpumps
+    - nuclear
+    - offwind
+    - renovation
+    - solar
+    - transmission
+2040-SMAC-batteries+co2+electrolysis+heatpumps+hydrogen+nuclear+offwind+renovation+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - electrolysis
+    - heatpumps
+    - hydrogen
+    - nuclear
+    - offwind
+    - renovation
+    - solar
+    - transmission
+2040-SMAC-nuclear+onwind:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - nuclear
+    - onwind
+2040-SMAC-heatpumps+nuclear+onwind:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - heatpumps
+    - nuclear
+    - onwind
+2040-SMAC-co2+heatpumps+nuclear+onwind:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - co2
+    - heatpumps
+    - nuclear
+    - onwind
+2040-SMAC-co2+heatpumps+nuclear+onwind+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - co2
+    - heatpumps
+    - nuclear
+    - onwind
+    - solar
+2040-SMAC-batteries+co2+heatpumps+nuclear+onwind+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - heatpumps
+    - nuclear
+    - onwind
+    - solar
+2040-SMAC-batteries+co2+heatpumps+hydrogen+nuclear+onwind+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - heatpumps
+    - hydrogen
+    - nuclear
+    - onwind
+    - solar
+2040-SMAC-batteries+co2+heatpumps+hydrogen+nuclear+offwind+onwind+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - heatpumps
+    - hydrogen
+    - nuclear
+    - offwind
+    - onwind
+    - solar
+2040-SMAC-batteries+co2+heatpumps+hydrogen+nuclear+offwind+onwind+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - heatpumps
+    - hydrogen
+    - nuclear
+    - offwind
+    - onwind
+    - solar
+    - transmission
+2040-SMAC-batteries+co2+heatpumps+hydrogen+nuclear+offwind+onwind+renovation+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - heatpumps
+    - hydrogen
+    - nuclear
+    - offwind
+    - onwind
+    - renovation
+    - solar
+    - transmission
+2040-SMAC-batteries+co2+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - solar
+2040-SMAC-batteries+co2+heatpumps+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - heatpumps
+    - solar
+2040-SMAC-batteries+co2+heatpumps+renovation+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - heatpumps
+    - renovation
+    - solar
+2040-SMAC-batteries+co2+heatpumps+hydrogen+renovation+solar:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - heatpumps
+    - hydrogen
+    - renovation
+    - solar
+2040-SMAC-batteries+co2+heatpumps+hydrogen+renovation+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - heatpumps
+    - hydrogen
+    - renovation
+    - solar
+    - transmission
+2040-SMAC-batteries+co2+heatpumps+hydrogen+nuclear+renovation+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - heatpumps
+    - hydrogen
+    - nuclear
+    - renovation
+    - solar
+    - transmission
+2040-SMAC-batteries+co2+heatpumps+hydrogen+nuclear+offwind+renovation+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - heatpumps
+    - hydrogen
+    - nuclear
+    - offwind
+    - renovation
+    - solar
+    - transmission
+2040-SMAC-heatpumps+offwind:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - heatpumps
+    - offwind
+2040-SMAC-heatpumps+offwind+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - heatpumps
+    - offwind
+    - transmission
+2040-SMAC-heatpumps+offwind+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - heatpumps
+    - offwind
+    - solar
+    - transmission
+2040-SMAC-batteries+co2+heatpumps+offwind+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - heatpumps
+    - offwind
+    - solar
+    - transmission
+2040-SMAC-batteries+co2+electrolysis+heatpumps+offwind+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - electrolysis
+    - heatpumps
+    - offwind
+    - solar
+    - transmission
+2040-SMAC-batteries+co2+electrolysis+heatpumps+offwind+onwind+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - electrolysis
+    - heatpumps
+    - offwind
+    - onwind
+    - solar
+    - transmission
+2040-SMAC-batteries+co2+electrolysis+heatpumps+offwind+onwind+renovation+solar+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - electrolysis
+    - heatpumps
+    - offwind
+    - onwind
+    - renovation
+    - solar
+    - transmission
+2040-SMAC-electrolysis+heatpumps:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - electrolysis
+    - heatpumps
+2040-SMAC-batteries+electrolysis+heatpumps:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - electrolysis
+    - heatpumps
+2040-SMAC-batteries+electrolysis+heatpumps+offwind:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - electrolysis
+    - heatpumps
+    - offwind
+2040-SMAC-batteries+electrolysis+heatpumps+hydrogen+offwind:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - electrolysis
+    - heatpumps
+    - hydrogen
+    - offwind
+2040-SMAC-batteries+electrolysis+heatpumps+hydrogen+offwind+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - electrolysis
+    - heatpumps
+    - hydrogen
+    - offwind
+    - transmission
+2040-SMAC-batteries+electrolysis+heatpumps+hydrogen+offwind+renovation+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - electrolysis
+    - heatpumps
+    - hydrogen
+    - offwind
+    - renovation
+    - transmission
+2040-SMAC-batteries+electrolysis+heatpumps+hydrogen+offwind+onwind+renovation+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - electrolysis
+    - heatpumps
+    - hydrogen
+    - offwind
+    - onwind
+    - renovation
+    - transmission
+2040-SMAC-batteries+electrolysis+heatpumps+hydrogen+nuclear+offwind+onwind+renovation+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - electrolysis
+    - heatpumps
+    - hydrogen
+    - nuclear
+    - offwind
+    - onwind
+    - renovation
+    - transmission
+2040-SMAC-batteries+co2+electrolysis+heatpumps+hydrogen+nuclear+offwind+onwind+renovation+transmission:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 670.7330613179628
+    exclude:
+    - batteries
+    - co2
+    - electrolysis
+    - heatpumps
+    - hydrogen
+    - nuclear
+    - offwind
+    - onwind
+    - renovation
+    - transmission
