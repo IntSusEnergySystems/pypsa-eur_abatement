@@ -71,7 +71,7 @@ RESULTS_PREFIX = "tmac"
 ATMOSPHERE_BUS = "co2 atmosphere"
 ATMOSPHERE_STORE = "co2 atmosphere"
 
-# One 2025 run. It keeps historic capacity and is the baseline of the horizon charts.
+# One 2025 run. It keeps historic capacity and is not part of the 2030–2050 study.
 HISTORIC_YEAR = 2025
 HISTORIC_NAME = "2025-HISTORIC"
 

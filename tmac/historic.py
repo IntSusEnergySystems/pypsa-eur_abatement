@@ -2,9 +2,11 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""Solve the single 2025 historic run used by the horizon charts.
+"""Solve the single 2025 historic run.
 
-The run keeps today's capacity, builds nothing new, and has no CO2 limit.
+The run has no CO2 limit. Transmission cannot expand, and technologies
+that are not part of the 2025 system cannot be built. Oil and the other
+existing carrier supplies stay available.
 It uses the same 28 countries, 2013 weather and 6 hour snapshots as the
 2030, 2040 and 2050 study. It does not solve those years.
 
@@ -34,9 +36,6 @@ def main() -> None:
     cores = os.environ.get("TMAC_CORES", "all")
     with tempfile.TemporaryDirectory(prefix="tmac-historic-") as tmp:
         solve_scenario(HISTORIC_YEAR, HISTORIC_NAME, cores, Path(tmp))
-    from tmac.study_figures import figure_priced_macc
-
-    figure_priced_macc()
     print(f"\n{HISTORIC_NAME} finished.", flush=True)
 
 

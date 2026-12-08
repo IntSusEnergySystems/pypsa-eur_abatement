@@ -116,3 +116,4 @@ smac/coalitions.csv
 tmac/results/*.csv
 tmac/scenario_matrix.csv
 tsmac/results/*.csv
+study/results/*.csv

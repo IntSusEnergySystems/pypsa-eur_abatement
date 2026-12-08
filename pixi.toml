@@ -79,6 +79,9 @@ args = ["year"]
 [tasks.study-report]
 cmd = "python -m study.run --report"
 
+[tasks.study-compare]
+cmd = "python -m study.postprocess"
+
 [dependencies]
 atlite = ">=0.3,!=0.5.0"
 bokeh = ">=3.8.0"

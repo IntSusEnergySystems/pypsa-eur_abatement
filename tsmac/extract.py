@@ -201,6 +201,208 @@ def _note(output_mwh: float, note: str) -> str:
     return note
 
 
+def _names(table: pd.DataFrame, carriers: tuple[str, ...]) -> pd.Index:
+    if table is None or len(table) == 0 or "carrier" not in table.columns:
+        return pd.Index([])
+    found = table["carrier"].astype(str)
+    return table.index[found.isin(carriers)]
+
+
+def _component_capital(table: pd.DataFrame, names: pd.Index, nominal: str) -> float:
+    if len(names) == 0 or "capital_cost" not in table.columns:
+        return 0.0
+    column = nominal if nominal in table.columns else nominal.replace("_opt", "")
+    if column not in table.columns:
+        return 0.0
+    return float((table.loc[names, "capital_cost"].astype(float) * table.loc[names, column].astype(float)).sum())
+
+
+def _electricity_buses(network: pypsa.Network) -> set[str]:
+    carrier = network.buses["carrier"].astype(str)
+    return set(network.buses.index[carrier.isin(["AC", "low voltage"])])
+
+
+def _port_flow(network: pypsa.Network, name: str, port: int) -> pd.Series:
+    flows = getattr(network.links_t, f"p{port}")
+    return flows[name].astype(float) if name in flows.columns else pd.Series(0.0, index=network.snapshots)
+
+
+def _batteries(network: pypsa.Network, costs: pd.DataFrame, hours: float) -> dict:
+    """Electricity discharged by utility and home batteries, against a new OCGT."""
+    links = network.links
+    stores = network.stores
+    chargers = _names(links, ("battery charger", "home battery charger"))
+    dischargers = _names(links, ("battery discharger", "home battery discharger"))
+    stored = _names(stores, ("battery", "home battery"))
+    weight = _weight(network)
+    prices = network.buses_t.marginal_price
+    electric = _electricity_buses(network)
+    consumed = 0.0
+    delivered = 0.0
+    power_cost = 0.0
+    for name in list(chargers) + list(dischargers):
+        for port, column in enumerate(column for column in links.columns if str(column).startswith("bus")):
+            bus = str(links.at[name, column])
+            if bus not in electric or bus not in prices.columns:
+                continue
+            flow = _port_flow(network, name, port)
+            if name in chargers:
+                take = flow.clip(lower=0.0)
+                consumed += float((take * weight).sum())
+                power_cost += float((take * prices[bus].astype(float) * weight).sum())
+            else:
+                delivered += float(((-flow).clip(lower=0.0) * weight).sum())
+    capex = _component_capital(stores, stored, "e_nom_opt")
+    capex += _component_capital(links, chargers, "p_nom_opt")
+    capex += _component_capital(links, dischargers, "p_nom_opt")
+    plant = replacement(costs, "OCGT", delivered, hours)
+    return _row(
+        "batteries",
+        "Batteries",
+        "electricity",
+        "OCGT",
+        delivered,
+        capex + power_cost,
+        consumed * electricity_intensity(network),
+        plant,
+        "Utility and home batteries are compared with a new OCGT that generates the electricity they discharge. "
+        "Charging electricity is valued at the bus marginal price. Electric-vehicle batteries are not included.",
+    )
+
+
+def _heat_pumps(network: pypsa.Network, costs: pd.DataFrame, hours: float) -> dict:
+    """Heat delivered by heat pumps, against a new gas boiler of the same system."""
+    links = network.links
+    chosen = links.index[links["carrier"].astype(str).str.contains("heat pump")]
+    weight = _weight(network)
+    prices = network.buses_t.marginal_price
+    heat = 0.0
+    capex = _component_capital(links, chosen, "p_nom_opt")
+    power_cost = 0.0
+    electricity = 0.0
+    saved = {"central": 0.0, "decentral": 0.0}
+    for name in chosen:
+        produced = (-_port_flow(network, name, 0)).clip(lower=0.0)
+        annual_heat = float((produced * weight).sum())
+        heat += annual_heat
+        side = "central" if "urban central" in str(links.at[name, "carrier"]) else "decentral"
+        saved[side] += annual_heat
+        bus = str(links.at[name, "bus1"])
+        if bus in prices.columns:
+            drawn = _port_flow(network, name, 1).clip(lower=0.0)
+            electricity += float((drawn * weight).sum())
+            power_cost += float((drawn * prices[bus].astype(float) * weight).sum())
+    fossil_cost = 0.0
+    fossil_emissions = 0.0
+    output_mw = 0.0
+    for side, annual in saved.items():
+        if annual == 0.0:
+            continue
+        plant = replacement(
+            costs,
+            f"{side} gas boiler",
+            annual,
+            hours,
+            overdimension=BOILER_OVERDIMENSION[side],
+        )
+        fossil_cost += plant["cost"]
+        fossil_emissions += plant["emissions_t"]
+        output_mw += plant["output_mw"]
+    plant = {"cost": fossil_cost, "emissions_t": fossil_emissions, "output_mw": output_mw}
+    return _row(
+        "heatpumps",
+        "Heat pumps",
+        "heat",
+        "gas boiler",
+        heat,
+        capex + power_cost,
+        electricity * electricity_intensity(network),
+        plant,
+        "Heat pumps are compared with a new gas boiler supplying the same heat. "
+        "Central pumps use the central boiler. Other pumps use the decentral boiler and its 1.1 overbuild. "
+        "Electricity is valued at the bus marginal price.",
+    )
+
+
+def _hydrogen_network(network: pypsa.Network, costs: pd.DataFrame, hours: float) -> dict:
+    """Hydrogen moved on pipelines, against a new SMR producing that hydrogen."""
+    links = network.links
+    stores = network.stores
+    pipes = _names(links, ("H2 pipeline", "H2 pipeline retrofitted"))
+    stored = _names(stores, ("H2 Store",))
+    weight = _weight(network)
+    moved = 0.0
+    if len(pipes):
+        moved = float(network.links_t.p0.reindex(columns=pipes).fillna(0.0).abs().mul(weight, axis=0).sum().sum())
+    capex = _component_capital(links, pipes, "p_nom_opt") + _component_capital(stores, stored, "e_nom_opt")
+    plant = replacement(costs, "SMR", moved, hours)
+    return _row(
+        "hydrogen",
+        "Hydrogen network",
+        "hydrogen",
+        "SMR",
+        moved,
+        capex,
+        0.0,
+        plant,
+        "Pipelines, retrofitted pipelines and hydrogen stores are compared with a new SMR that produces "
+        "the hydrogen the pipelines move. Hydrogen crossing several pipelines is counted on each one. "
+        "The electrolyser that makes the hydrogen is not included.",
+    )
+
+
+def _co2_network(network: pypsa.Network, costs: pd.DataFrame, hours: float) -> dict:
+    """CO2 moved in pipelines, against venting that CO2."""
+    del costs
+    links = network.links
+    pipes = _names(links, ("CO2 pipeline",))
+    weight = _weight(network)
+    tonnes = 0.0
+    if len(pipes):
+        tonnes = float(network.links_t.p0.reindex(columns=pipes).fillna(0.0).abs().mul(weight, axis=0).sum().sum())
+    capex = _component_capital(links, pipes, "p_nom_opt")
+    plant = {"cost": 0.0, "emissions_t": tonnes, "output_mw": tonnes / hours if hours else 0.0}
+    return _row(
+        "co2",
+        "CO2 network",
+        "co2",
+        "venting",
+        tonnes,
+        capex,
+        0.0,
+        plant,
+        "The CO2 network is compared with venting the CO2 the pipelines move. "
+        "Only the pipeline cost is included, not the capture plants. Output is tonnes of CO2.",
+    )
+
+
+def _transmission(network: pypsa.Network, costs: pd.DataFrame, hours: float) -> dict:
+    """Electricity moved on AC lines and DC links, against a new local CCGT."""
+    weight = _weight(network)
+    moved = float(network.lines_t.p0.abs().mul(weight, axis=0).sum().sum())
+    lines = network.lines
+    nominal = "s_nom_opt" if "s_nom_opt" in lines.columns else "s_nom"
+    capex = float((lines["capital_cost"].astype(float) * lines[nominal].astype(float)).sum())
+    links = network.links
+    direct = _names(links, ("DC",))
+    if len(direct):
+        moved += float(network.links_t.p0.reindex(columns=direct).fillna(0.0).abs().mul(weight, axis=0).sum().sum())
+        capex += _component_capital(links, direct, "p_nom_opt")
+    plant = replacement(costs, "CCGT", moved, hours)
+    return _row(
+        "transmission",
+        "Transmission",
+        "electricity",
+        "CCGT",
+        moved,
+        capex,
+        0.0,
+        plant,
+        "AC lines and DC links are compared with a new CCGT generating the electricity they move. "
+        "Electricity that crosses several borders is counted on each border.",
+    )
+
+
 def technology_table(network: pypsa.Network, costs: pd.DataFrame) -> pd.DataFrame:
     """One row per technology for one priced year."""
     hours = _annual_hours(network)
@@ -211,6 +413,21 @@ def technology_table(network: pypsa.Network, costs: pd.DataFrame) -> pd.DataFram
             continue
         if item["technology"] == "renovation":
             rows.append(_renovation(network, costs, hours))
+            continue
+        if item["technology"] == "batteries":
+            rows.append(_batteries(network, costs, hours))
+            continue
+        if item["technology"] == "heatpumps":
+            rows.append(_heat_pumps(network, costs, hours))
+            continue
+        if item["technology"] == "hydrogen":
+            rows.append(_hydrogen_network(network, costs, hours))
+            continue
+        if item["technology"] == "co2":
+            rows.append(_co2_network(network, costs, hours))
+            continue
+        if item["technology"] == "transmission":
+            rows.append(_transmission(network, costs, hours))
             continue
         output, technology_cost = _generator_energy_and_cost(network, item["carriers"])
         plant = replacement(costs, item["fossil"], output, hours)

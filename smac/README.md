@@ -10,9 +10,11 @@ these coalitions, then writes all three.
 The eleven technologies are solar, onshore wind, offshore wind, nuclear,
 batteries, electrolysis, renovation, transmission, the hydrogen network
 (new pipelines, retrofitted pipelines and hydrogen storage), the CO2 network
-and heat pumps. Excluding one freezes new investment and leaves the existing
-fleet. While transmission is not excluded, each existing AC line and DC link
-may expand by 50%. Excluding transmission freezes both at today's capacity.
+and heat pumps. Each has its own colour, and that colour is the same one used
+in the TMAC and TSMAC charts. Excluding one freezes new investment and leaves
+the existing fleet. While transmission is not excluded, each existing AC line
+and DC link may expand by 50%. Excluding transmission freezes both at today's
+capacity.
 
 ## Coalitions
 

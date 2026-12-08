@@ -4,7 +4,7 @@
 
 """Read solved coalitions and write the Shapley abatement costs.
 
-A year is written only when every coalition on the five removal orders exists.
+A year is written only when every coalition on the ten removal orders exists.
 Missing combined removals are left for ``python -m smac.run``. This does not
 rewrite a TMAC table.
 """

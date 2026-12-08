@@ -160,7 +160,11 @@ def write_historic() -> None:
     header = (
         f"# Historic {HISTORIC_YEAR} system for the horizon abatement charts.\n"
         "# One run. No CO2 constraint and no carbon price.\n"
-        "# Every technology stays at today's capacity. Nothing new can be built.\n"
+        "# Transmission cannot expand. Hydrogen, CO2 networks, electrolysis,\n"
+        "# synthetic fuels, heat pumps and carbon capture stay closed.\n"
+        "# Ammonia, methanol and hydrogen demands are removed.\n"
+        "# Ammonia and methanol carriers are absent.\n"
+        "# Oil and the other existing carrier supplies stay available.\n"
         "# Countries, weather year and the 6 hour step match the other TMAC runs.\n"
         "#   pixi run tmac-historic\n"
     )

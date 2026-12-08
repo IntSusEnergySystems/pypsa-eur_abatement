@@ -7,7 +7,14 @@ import math
 import pandas as pd
 import pytest
 
+from tmac.common import EXCLUSIONS
+from tsmac.common import TECHNOLOGIES
 from tsmac.metrics import abatement_cost, replacement, reported_abatement_cost
+
+
+def test_every_study_technology_has_a_benchmark():
+    assert [item["technology"] for item in TECHNOLOGIES] == [key for key, _label, _title in EXCLUSIONS]
+    assert all(item["fossil"] for item in TECHNOLOGIES)
 
 
 def test_output_below_one_terawatt_hour_is_reported_as_zero():

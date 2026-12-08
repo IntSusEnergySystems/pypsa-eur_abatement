@@ -12,8 +12,11 @@ pixi run tsmac
 One year:
 
 ```bash
-pixi run tsmac-year year=2035
+pixi run tsmac-year year=2030
 ```
+
+The planning years are 2030, 2040 and 2050. Technology colours are the same
+ones used by the TMAC and SMAC charts.
 
 The tables are written to `tsmac/results`. The figures are written to
 `tsmac/results/figures`.
@@ -35,14 +38,19 @@ EUR per year. The carbon price is left out of both costs because the tonnes
 are in the denominator. A negative cost means the technology supplies the
 service for less money than the new fossil plant.
 
-| Technology | `Q_i` from the priced run | Fossil plant |
+| Technology | `Q_i` from the priced run | Benchmark |
 |---|---|---|
 | Solar, rooftop and tracking | Electricity generated | New CCGT |
 | Onshore wind | Electricity generated | New CCGT |
 | Offshore wind, AC, DC and floating | Electricity generated | New CCGT |
 | Nuclear | Electricity generated | New CCGT |
+| Batteries, utility and home | Electricity discharged | New OCGT |
 | Electrolysis | Hydrogen produced | New SMR |
 | Renovation | Heat demand removed | New gas boiler |
+| Transmission, AC lines and DC links | Electricity moved | New CCGT |
+| Hydrogen pipelines, retrofitted pipelines and stores | Hydrogen moved on the pipelines | New SMR |
+| CO2 pipelines | CO2 moved, in tonnes | Venting that CO2 |
+| Heat pumps | Heat delivered | New gas boiler |
 
 `C_i` is taken from the priced network: `capital_cost * p_nom_opt` plus
 `marginal_cost` times the annual dispatch. That is the annual cost the
@@ -78,18 +86,25 @@ MWh of electricity. That intensity is the CO2 of the fossil power links
 divided by all electricity produced. Direct emissions of the electrolyser are
 zero.
 
-## Batteries
+## Batteries, networks and heat
 
-Batteries are not given a gas-plant abatement cost. They move electricity in
-time rather than produce it. `battery_system_{year}.csv` copies the TMAC
-whole-system ratio for the battery exclusion:
+Batteries are compared with a new OCGT. Charging electricity is priced at the
+bus marginal price, and its emissions use the priced system's fossil
+electricity intensity. Electric-vehicle batteries are not included.
+`battery_system_{year}.csv` still keeps the separate TMAC whole-system ratio.
 
-```
-(priced resource cost - exclusion resource cost) / (exclusion emissions - priced emissions)
-```
+Transmission is compared with a new CCGT generating the electricity the lines
+and DC links move. Electricity that crosses several borders is counted on
+each border. The hydrogen network is compared with a new SMR producing the
+hydrogen the pipelines move. The electrolyser is not included in that cost.
+The CO2 network is compared with venting the CO2 the pipelines move. Only the
+pipeline cost is included. Heat pumps are compared with a gas boiler of the
+same heat system, and their electricity is priced like electrolysis.
 
 ## Figures
 
-- `figure_abatement_{year}.png` shows `AC_i` for the six technologies. A
-  negative bar is a cost below the fossil plant.
-- `figure_abatement_horizons.png` shows those six costs for every solved year.
+- `figure_abatement_{year}.png` shows `AC_i` for all eleven technologies. The
+  bars are labelled by technology. The note under the chart names the
+  benchmark used for each one. A negative bar is a cost below that benchmark.
+- `figure_abatement_horizons.png` shows those eleven costs for every solved
+  year, with the same benchmark note.

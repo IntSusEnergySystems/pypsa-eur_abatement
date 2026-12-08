@@ -9,6 +9,7 @@ the priced system and the eleven single exclusions, then writes the system
 marginal abatement costs. The priced run also writes the technology-specific
 costs. Those same networks are the first steps of every Shapley order. This
 command then solves the remaining coalitions and writes the Shapley costs.
+The comparison of the three costs is written by ``python -m study.postprocess``.
 
 The region is the EU without Cyprus and Malta, plus the United Kingdom,
 Norway and Switzerland. While transmission is available, each existing AC
@@ -17,6 +18,7 @@ line and DC link may expand by 50%. Removing transmission freezes both.
     pixi run study
     pixi run study-year year=2030
     pixi run study-report
+    pixi run study-compare
 
 This does not start unless invoked.
 """
@@ -63,16 +65,12 @@ def _write_reports(years: list[int]) -> None:
 
         write_technology_specific(year)
         write_year_outputs(year)
-    if 2050 in years:
-        from tmac.common import priced_name, solved_network_path
-
-        if solved_network_path(priced_name(2050)).exists():
-            from tmac.study_figures import figure_priced_macc
-
-            figure_priced_macc()
     shapley_years = [year for year in years if year in SMAC_YEARS]
     if shapley_years:
         write_available(shapley_years)
+    from study.postprocess import write as write_comparison
+
+    write_comparison(years)
 
 
 def main() -> None:
@@ -120,6 +118,9 @@ def main() -> None:
     shapley_years = [year for year in years if year in SMAC_YEARS]
     if shapley_years:
         write_available(shapley_years)
+    from study.postprocess import write as write_comparison
+
+    write_comparison(years)
     print("\nStudy finished.", flush=True)
 
 

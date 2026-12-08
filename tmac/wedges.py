@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import pandas as pd
 
+from tmac.colors import color
+
 WEDGE_ORDER = (
     "Onshore wind",
     "Solar",
@@ -21,35 +23,18 @@ WEDGE_ORDER = (
     "DAC",
     "Other",
 )
-WEDGE_COLORS = {
-    "Onshore wind": "#1d6a8a",
-    "Solar": "#e6b325",
-    "Offshore wind": "#2a9d8f",
-    "Nuclear": "#6b3fa0",
-    "Biomass": "#6b8f71",
-    "Heat pumps": "#e76f51",
-    "Transport": "#588157",
-    "Hydrogen": "#48cae4",
-    "Synthetic fuels": "#9b5de5",
-    "DAC": "#f4a261",
-    "Other": "#b0b0b0",
-}
+WEDGE_COLORS = {name: color(name) for name in WEDGE_ORDER}
 OPEX_ORDER = (
     "Oil",
     "Gas",
     "Biomass",
     "Coal",
     "Nuclear",
+    "CO2 sequestration",
+    "Synthetic fuels",
     "Other",
 )
-OPEX_COLORS = {
-    "Oil": "#9c755f",
-    "Gas": "#f58518",
-    "Biomass": "#6b8f71",
-    "Coal": "#4d4d4d",
-    "Nuclear": "#6b3fa0",
-    "Other": "#b0b0b0",
-}
+OPEX_COLORS = {name: color(name) for name in OPEX_ORDER}
 
 
 def wedge_name(carrier: str) -> str:
@@ -82,8 +67,14 @@ def _opex_group(carrier: str) -> str:
         return "Coal"
     if name == "nuclear":
         return "Nuclear"
+    if "sequester" in name or name.startswith("co2"):
+        return "CO2 sequestration"
+    if name in {"electrobiofuels", "fischer-tropsch", "methanolisation", "biomass to liquid", "sabatier"}:
+        return "Synthetic fuels"
     if "gas" in name:
         return "Gas"
+    if "oil" in name:
+        return "Oil"
     return "Other"
 
 

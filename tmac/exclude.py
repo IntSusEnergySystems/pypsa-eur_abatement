@@ -237,46 +237,168 @@ def _without_rows(table, skip: set[str]):
     return chosen
 
 
-def freeze_all_investment(network) -> int:
-    """Fix every technology at the capacity already built.
+# Technologies that are not part of the 2025 system. Oil, gas, coal, biomass
+# and the other carrier supplies stay open. So do boilers, conventional
+# plants and the process-emissions vent.
+_FUTURE_LINK_CARRIERS = frozenset(
+    {
+        "H2 pipeline",
+        "H2 pipeline retrofitted",
+        "CO2 pipeline",
+        "H2 Electrolysis",
+        "H2 Fuel Cell",
+        "H2 turbine",
+        "Haber-Bosch",
+        "ammonia cracker",
+        "Fischer-Tropsch",
+        "Sabatier",
+        "methanolisation",
+        "electrobiofuels",
+        "biomass to liquid",
+        "DAC",
+    }
+)
+_FUTURE_STORE_CARRIERS = frozenset(
+    {
+        "H2 Store",
+        "co2 sequestered",
+        "co2 stored",
+        "ammonia store",
+    }
+)
 
-    Load shedding and the atmosphere CO2 store stay free. The process-emissions
-    vent stays free so industrial CO2 can still reach the atmosphere. Process
-    emissions capture is frozen with the rest of the fleet. A component with
-    nothing installed stays closed, so no new plant can appear.
+
+def _future_names(table, named: frozenset[str]):
+    """Rows for technologies that the 2025 run must not build.
+
+    Carbon-capture carriers end in ``CC``. Heat pumps are matched by name.
+    The process-emissions vent does not end in ``CC`` and stays open.
     """
-    from tmac.common import ATMOSPHERE_STORE
+    if table is None or len(table) == 0 or "carrier" not in table.columns:
+        return []
+    carrier = table["carrier"].astype(str)
+    chosen = carrier.isin(named) | carrier.str.contains("heat pump", case=False) | carrier.str.endswith(" CC")
+    return table.index[chosen]
 
-    skip = {"load", ATMOSPHERE_STORE}
-    link_skip = skip | {"process emissions"}
+
+def _ammonia_or_methanol(values) -> "pd.Series":
+    """True for ammonia, methanol and Haber-Bosch labels."""
+    import pandas as pd
+
+    text = pd.Series(values).astype(str).str.casefold()
+    return (
+        text.str.contains("ammonia")
+        | text.str.contains("methanol")
+        | text.str.contains("haber-bosch")
+        | text.eq("nh3")
+        | text.str.contains(" nh3")
+    )
+
+
+def remove_ammonia_and_methanol(network) -> int:
+    """Drop ammonia and methanol demand, supply and buses from the 2025 run."""
+    removed = 0
+    component_tables = (
+        ("Load", "loads"),
+        ("Generator", "generators"),
+        ("Link", "links"),
+        ("Store", "stores"),
+        ("StorageUnit", "storage_units"),
+    )
+    for component, table_name in component_tables:
+        table = getattr(network, table_name, None)
+        if table is None or len(table) == 0 or "carrier" not in table.columns:
+            continue
+        names = table.index[_ammonia_or_methanol(table["carrier"]).to_numpy()]
+        if len(names):
+            network.remove(component, names)
+            removed += len(names)
+    buses = getattr(network, "buses", None)
+    if buses is not None and len(buses):
+        names = buses.index[_ammonia_or_methanol(buses["carrier"]).to_numpy()]
+        bus_ids = set(map(str, names))
+        for component, table_name in component_tables:
+            table = getattr(network, table_name, None)
+            if table is None or len(table) == 0 or not bus_ids:
+                continue
+            ports = [column for column in table.columns if column == "bus" or str(column).startswith("bus")]
+            if not ports:
+                continue
+            mask = False
+            for column in ports:
+                mask = mask | table[column].astype(str).isin(bus_ids)
+            attached = table.index[mask.to_numpy()]
+            if len(attached):
+                network.remove(component, attached)
+                removed += len(attached)
+        if len(names):
+            network.remove("Bus", names)
+            removed += len(names)
+    if removed:
+        logger.info("Removed %s ammonia and methanol components from the 2025 run.", removed)
+    return removed
+
+
+def _hydrogen_demand(values) -> "pd.Series":
+    """True for industrial and transport hydrogen demand labels."""
+    import pandas as pd
+
+    text = pd.Series(values).astype(str).str.casefold()
+    return text.str.contains("hydrogen") | text.str.contains("h2")
+
+
+def remove_hydrogen_demands(network) -> int:
+    """Drop hydrogen demand from the 2025 run.
+
+    Industrial hydrogen is a fixed injection, and with hydrogen use and
+    storage closed it cannot leave the bus. The hydrogen buses and steam
+    reforming stay.
+    """
+    loads = getattr(network, "loads", None)
+    if loads is None or len(loads) == 0 or "carrier" not in loads.columns:
+        return 0
+    names = loads.index[_hydrogen_demand(loads["carrier"]).to_numpy()]
+    if len(names) == 0:
+        return 0
+    network.remove("Load", names)
+    logger.info("Removed %s hydrogen demands from the 2025 run.", len(names))
+    return len(names)
+
+
+def freeze_all_investment(network) -> int:
+    """Keep the 2025 system on technologies that already exist.
+
+    Existing AC lines and DC links stay at today's capacity, so the grid
+    cannot expand. Hydrogen pipelines, the CO2 network, electrolysis,
+    synthetic fuels, heat pumps, carbon capture and CO2 sequestration
+    cannot be built. Oil and the other carrier supplies stay available,
+    and so does the process-emissions vent. Ammonia, methanol and hydrogen
+    demands are removed. Ammonia and methanol are not part of the 2025 run.
+    """
     frozen = 0
+    links = getattr(network, "links", None)
     frozen += _freeze_rows(
-        getattr(network, "generators", None),
-        _without_rows(getattr(network, "generators", None), skip),
+        links,
+        _future_names(links, _FUTURE_LINK_CARRIERS),
         "p_nom",
         "p_nom_extendable",
         "p_nom_max",
         "p_nom_min",
     )
+    if links is not None and len(links) and "carrier" in links.columns:
+        transmission = links.index[links["carrier"].astype(str).eq("DC")]
+        frozen += _freeze_rows(
+            links,
+            transmission,
+            "p_nom",
+            "p_nom_extendable",
+            "p_nom_max",
+            "p_nom_min",
+        )
+    stores = getattr(network, "stores", None)
     frozen += _freeze_rows(
-        getattr(network, "links", None),
-        _without_rows(getattr(network, "links", None), link_skip),
-        "p_nom",
-        "p_nom_extendable",
-        "p_nom_max",
-        "p_nom_min",
-    )
-    frozen += _freeze_rows(
-        getattr(network, "storage_units", None),
-        _without_rows(getattr(network, "storage_units", None), skip),
-        "p_nom",
-        "p_nom_extendable",
-        "p_nom_max",
-        "p_nom_min",
-    )
-    frozen += _freeze_rows(
-        getattr(network, "stores", None),
-        _without_rows(getattr(network, "stores", None), skip),
+        stores,
+        _future_names(stores, _FUTURE_STORE_CARRIERS),
         "e_nom",
         "e_nom_extendable",
         "e_nom_max",
@@ -285,6 +407,8 @@ def freeze_all_investment(network) -> int:
     lines = getattr(network, "lines", None)
     if lines is not None and len(lines):
         frozen += _freeze_rows(lines, lines.index, "s_nom", "s_nom_extendable", "s_nom_max", "s_nom_min")
+    remove_ammonia_and_methanol(network)
+    remove_hydrogen_demands(network)
     if frozen:
-        logger.info("Froze every technology at today's capacity on %s components.", frozen)
+        logger.info("Froze 2025 transmission and future technologies on %s components.", frozen)
     return frozen

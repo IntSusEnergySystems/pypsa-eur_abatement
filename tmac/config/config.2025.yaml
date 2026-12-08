@@ -1,6 +1,10 @@
 # Historic 2025 system for the horizon abatement charts.
 # One run. No CO2 constraint and no carbon price.
-# Every technology stays at today's capacity. Nothing new can be built.
+# Transmission cannot expand. Hydrogen, CO2 networks, electrolysis,
+# synthetic fuels, heat pumps and carbon capture stay closed.
+# Ammonia, methanol and hydrogen demands are removed.
+# Ammonia and methanol carriers are absent.
+# Oil and the other existing carrier supplies stay available.
 # Countries, weather year and the 6 hour step match the other TMAC runs.
 #   pixi run tmac-historic
 foresight: overnight

@@ -148,10 +148,6 @@ def solve_year(year: int, cores: str, directory: Path) -> None:
             from tsmac.run import write_year as write_technology_specific
 
             write_technology_specific(year)
-            if year == 2050:
-                from tmac.study_figures import figure_priced_macc
-
-                figure_priced_macc()
         else:
             write_year_outputs(year)
             from tsmac.run import write_battery

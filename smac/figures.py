@@ -15,21 +15,9 @@ import pandas as pd
 
 from smac.common import RESULTS_DIR, TECHNOLOGIES
 from smac.permutations import removal_orders
+from tmac.colors import TECHNOLOGY_COLORS as COLORS
 
 FIGURE_DIR = RESULTS_DIR / "figures"
-COLORS = {
-    "solar": "#eeca3b",
-    "onwind": "#54a24b",
-    "offwind": "#88d27a",
-    "nuclear": "#6b3fa0",
-    "batteries": "#ff9da6",
-    "electrolysis": "#17becf",
-    "renovation": "#e45756",
-    "transmission": "#4c78a8",
-    "hydrogen": "#b279a2",
-    "co2": "#f5627f",
-    "heatpumps": "#f58518",
-}
 _SHORT = {
     "solar": "Solar",
     "onwind": "Onshore",

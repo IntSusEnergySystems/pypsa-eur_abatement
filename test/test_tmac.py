@@ -169,22 +169,32 @@ def test_historic_run_freezes_todays_fleet_and_has_no_co2_limit():
     network.add("Line", "DE-FR", bus0="DE", bus1="FR", s_nom=1000, s_nom_min=1000, s_nom_extendable=True, s_nom_max=21000)
     network.add("Store", "co2 atmosphere", bus="co2 atmosphere", carrier="co2 atmosphere", e_nom=0, e_nom_extendable=True, e_nom_max=1e12)
     network.add("Bus", "DE process emissions", carrier="process emissions")
+    network.add("Bus", "DE H2", carrier="H2")
+    network.add("Bus", "oil", carrier="oil")
     network.add("Link", "DE process emissions", bus0="DE process emissions", bus1="co2 atmosphere", carrier="process emissions", p_nom=0, p_nom_extendable=True)
     network.add("Link", "DE process emissions CC", bus0="DE process emissions", bus1="co2 atmosphere", carrier="process emissions CC", p_nom=0, p_nom_extendable=True, p_nom_max=1e6)
+    network.add("Link", "DE oil", bus0="oil", bus1="DE", carrier="land transport oil", p_nom=0, p_nom_extendable=True, p_nom_max=1e6)
+    network.add("Link", "DE H2 pipe", bus0="DE H2", bus1="FR", carrier="H2 pipeline", p_nom=0, p_nom_extendable=True, p_nom_max=1e6)
+    network.add("Link", "DE heat pump", bus0="DE", bus1="FR", carrier="urban decentral air heat pump", p_nom=0, p_nom_extendable=True, p_nom_max=1e6)
+    network.add("Link", "DE-FR DC", bus0="DE", bus1="FR", carrier="DC", p_nom=400, p_nom_min=400, p_nom_extendable=True, p_nom_max=30400)
 
-    assert freeze_all_investment(network) == 4
-    assert network.generators.loc["DE solar", "p_nom"] == 80
-    assert network.generators.loc["DE solar", "p_nom_max"] == 80
-    assert not network.generators.loc["DE solar", "p_nom_extendable"]
-    assert network.generators.loc["new solar", "p_nom_max"] == 0
-    assert not network.generators.loc["new solar", "p_nom_extendable"]
+    assert freeze_all_investment(network) == 5
+    assert network.generators.loc["DE solar", "p_nom_extendable"]
+    assert network.generators.loc["new solar", "p_nom_extendable"]
     assert network.generators.loc["shed", "p_nom_extendable"]
     assert network.lines.loc["DE-FR", "s_nom_max"] == 1000
     assert not network.lines.loc["DE-FR", "s_nom_extendable"]
     assert network.stores.loc["co2 atmosphere", "e_nom_extendable"]
     assert network.links.loc["DE process emissions", "p_nom_extendable"]
+    assert network.links.loc["DE oil", "p_nom_extendable"]
     assert network.links.loc["DE process emissions CC", "p_nom_max"] == 0
     assert not network.links.loc["DE process emissions CC", "p_nom_extendable"]
+    assert network.links.loc["DE H2 pipe", "p_nom_max"] == 0
+    assert not network.links.loc["DE H2 pipe", "p_nom_extendable"]
+    assert network.links.loc["DE heat pump", "p_nom_max"] == 0
+    assert not network.links.loc["DE heat pump", "p_nom_extendable"]
+    assert network.links.loc["DE-FR DC", "p_nom_max"] == 400
+    assert not network.links.loc["DE-FR DC", "p_nom_extendable"]
 
     write_historic()
     config = load_yaml(config_path(2025))
@@ -197,6 +207,41 @@ def test_historic_run_freezes_todays_fleet_and_has_no_co2_limit():
     assert scenario["2025-HISTORIC"]["co2_budget"]["upper"] is None
     assert scenario["2025-HISTORIC"]["tmac"]["co2_price"] is None
     assert scenario["2025-HISTORIC"]["tmac"]["freeze_investment"] is True
+
+
+def test_historic_run_drops_ammonia_and_methanol():
+    network = pypsa.Network()
+    network.add("Bus", "EU NH3", carrier="NH3")
+    network.add("Bus", "co2 atmosphere", carrier="co2")
+    network.add("Bus", "gas", carrier="gas")
+    network.add("Bus", "H2", carrier="H2")
+    network.add("Bus", "AC", carrier="AC")
+    network.add("Load", "EU NH3", bus="EU NH3", carrier="NH3", p_set=100)
+    network.add("Generator", "EU NH3 load shedding", bus="EU NH3", carrier="load", p_nom=1e6, p_nom_extendable=True)
+    network.add("Generator", "gas", bus="gas", carrier="gas", p_nom=100, marginal_cost=40)
+    network.add("Load", "DE H2 for industry", bus="H2", carrier="H2 for industry", p_set=-20)
+    network.add("Link", "SMR", bus0="gas", bus1="H2", bus2="co2 atmosphere", carrier="SMR", efficiency=0.76, efficiency2=0.198, p_nom_extendable=True)
+    network.add("Link", "Haber-Bosch", bus0="AC", bus1="EU NH3", bus2="H2", carrier="Haber-Bosch", efficiency=4.0, efficiency2=-4.0, p_nom_extendable=True)
+    network.add("Bus", "EU methanol", carrier="methanol")
+    network.add("Bus", "DE industry methanol", carrier="industry methanol")
+    network.add("Load", "DE industry methanol", bus="DE industry methanol", carrier="industry methanol", p_set=10)
+    network.add("Link", "methanolisation", bus0="H2", bus1="EU methanol", carrier="methanolisation", efficiency=0.8, p_nom_extendable=True)
+    network.add("Link", "DE industry methanol", bus0="EU methanol", bus1="DE industry methanol", carrier="industry methanol", p_nom_extendable=True)
+
+    freeze_all_investment(network)
+
+    assert "EU NH3" not in network.loads.index
+    assert "EU NH3 load shedding" not in network.generators.index
+    assert "DE industry methanol" not in network.loads.index
+    assert "Haber-Bosch" not in network.links.index
+    assert "methanolisation" not in network.links.index
+    assert "DE industry methanol" not in network.links.index
+    assert "EU NH3" not in network.buses.index
+    assert "EU methanol" not in network.buses.index
+    assert "DE H2 for industry" not in network.loads.index
+    assert "H2" in network.buses.index
+    assert "SMR" in network.links.index
+    assert network.generators.loc["gas", "p_nom"] == 100
 
 
 def test_unknown_technology_is_rejected():
@@ -311,7 +356,7 @@ def test_annual_emissions_follow_the_final_store_level():
     assert annual_co2_tonnes(network) == pytest.approx(25.0)
 
 
-def test_figures_write_both_panels(tmp_path):
+def test_figures_write_the_cumulative_chart(tmp_path):
     frame = mac_table(
         {"cost": 100.0, "emissions": 5.0e6},
         [
@@ -320,9 +365,9 @@ def test_figures_write_both_panels(tmp_path):
         ],
     )
     write_figures(frame, 2025, tmp_path)
-    for name in ("figure_a_technology_mac_2025.png", "figure_b_cumulative_mac_2025.png"):
-        path = tmp_path / name
-        assert path.stat().st_size > 0
+    path = tmp_path / "figure_b_cumulative_mac_2025.png"
+    assert path.stat().st_size > 0
+    assert not (tmp_path / "figure_a_technology_mac_2025.png").exists()
 
 
 def _toy_network():

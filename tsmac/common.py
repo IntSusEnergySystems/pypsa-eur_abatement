@@ -14,8 +14,8 @@ RESULTS_DIR = PACKAGE_DIR / "results"
 
 YEARS = [2030, 2040, 2050]
 
-# Useful output compared with one new fossil plant. Batteries are not in this
-# list: they shift electricity, and their cost is the TMAC system comparison.
+# One benchmark for every study technology. The benchmark supplies the same
+# annual service and runs flat across the year.
 TECHNOLOGIES = (
     {
         "technology": "solar",
@@ -46,6 +46,13 @@ TECHNOLOGIES = (
         "fossil": "CCGT",
     },
     {
+        "technology": "batteries",
+        "label": "Batteries",
+        "service": "electricity",
+        "carriers": ("battery", "home battery"),
+        "fossil": "OCGT",
+    },
+    {
         "technology": "electrolysis",
         "label": "Electrolysis",
         "service": "hydrogen",
@@ -57,6 +64,34 @@ TECHNOLOGIES = (
         "label": "Renovation",
         "service": "heat",
         "carriers": ("retrofitting",),
+        "fossil": "gas boiler",
+    },
+    {
+        "technology": "transmission",
+        "label": "Transmission",
+        "service": "electricity",
+        "carriers": ("AC", "DC"),
+        "fossil": "CCGT",
+    },
+    {
+        "technology": "hydrogen",
+        "label": "Hydrogen network",
+        "service": "hydrogen",
+        "carriers": ("H2 pipeline", "H2 pipeline retrofitted", "H2 Store"),
+        "fossil": "SMR",
+    },
+    {
+        "technology": "co2",
+        "label": "CO2 network",
+        "service": "co2",
+        "carriers": ("CO2 pipeline",),
+        "fossil": "venting",
+    },
+    {
+        "technology": "heatpumps",
+        "label": "Heat pumps",
+        "service": "heat",
+        "carriers": ("heat pump",),
         "fossil": "gas boiler",
     },
 )
