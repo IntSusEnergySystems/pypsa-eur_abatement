@@ -1,31 +1,29 @@
 # Shapley abatement costs
 
 SMAC attributes the gap between the fully available priced system and the
-system in which none of the eleven technologies can add capacity. The priced
-system and the single exclusions are the TMAC runs. Shapley tables are written
-under `smac/` and `results/smac/`. System costs and technology-specific costs
-stay in their own result files. `pixi run study` solves the TMAC runs and
-these coalitions, then writes all three.
+system in which none of the eleven technologies can add capacity. One study
+holds the reference, the priced system, the eleven single exclusions and the
+combined removals. Shapley tables are written under `smac/` and
+`results/smac/`. The carbon-price curve is a separate study in `cpac/`.
 
 The eleven technologies are solar, onshore wind, offshore wind, nuclear,
 batteries, electrolysis, renovation, transmission, the hydrogen network
 (new pipelines, retrofitted pipelines and hydrogen storage), the CO2 network
-and heat pumps. Each has its own colour, and that colour is the same one used
-in the TMAC and TSMAC charts. Excluding one freezes new investment and leaves
-the existing fleet. While transmission is not excluded, each existing AC line
-and DC link may expand by 50%. Excluding transmission freezes both at today's
-capacity.
+and heat pumps. Excluding one freezes new investment and leaves the existing
+fleet. While transmission is not excluded, each existing AC line and DC link
+may expand by 50%. Excluding transmission freezes both at today's capacity.
 
 ## Coalitions
 
 `C(S)` is the annual resource cost when the technologies in `S` are available:
 capital plus operation, without the carbon payment. `E(S)` is annual
-atmosphere CO2. Every coalition uses that year's TMAC reference shadow price
+atmosphere CO2. Every coalition uses that year's reference shadow price
 and has no CO2 cap.
 
-The fully available system is the TMAC priced run. A coalition with one
-technology frozen is the matching TMAC exclusion. Those networks are read, not
-solved again. Coalitions that freeze two or more technologies are solved here.
+The fully available system is the priced run. A coalition with one technology
+frozen is the matching exclusion. A network already solved under
+`results/tmac` is read and is not solved again. Coalitions that freeze two or
+more technologies are solved here.
 Ten removal orders, seed `20260301`, are shared by 2030, 2040 and 2050. Each
 order has eleven steps. The fully available system, the eleven single
 exclusions and the all-off endpoint are solved once and reused. That leaves
@@ -64,7 +62,7 @@ Generate the scenario files, without solving:
 pixi run python -m smac.generate
 ```
 
-Solve the combined removals and write the tables:
+Solve the reference, the priced system, the exclusions and the combined removals:
 
 ```
 pixi run smac
@@ -82,12 +80,14 @@ the ten contributions behind each average.
 
 The method charts are written even before the combined removals are solved:
 
-- `figure_method.png`: one removal path, the definitions of ΔC and ΔE, the average, and the minus sign in the abatement cost. It also shows which coalitions are read from TMAC and which are solved here.
+- `figure_reference_priced_{year}.png`: annual cost, CO2 emissions and served energy demand of the reference and the priced system, plus the reference shadow price and the carbon price charged in the priced system. Cost excludes the carbon payment.
+- `figure_method.png`: one removal path, the definitions of ΔC and ΔE, the average, and the minus sign in the abatement cost.
 - `figure_removal_orders.png`: the ten removal orders used in every planning year.
 
 Once a year is complete, the result charts are:
 
 - `figure_shapley_{year}.png`: the abatement cost, −φC / φE.
+- `figure_macc_blocks_{year}.png`: the marginal abatement curve. Bar width is φ^E in Mt/year and the blocks run from the lowest cost to the highest. A technology that raises emissions on average is left off.
 - `figure_contributions_{year}.png`: φC and φE before the ratio. A positive cost contribution is a lower resource cost. A positive emissions contribution is lower emissions.
 - `figure_marginals_{year}.png`: the ten removal-order results for each technology and the average drawn through them.
 - `figure_additivity_{year}.png`: the eleven contributions stacked from the priced system to the fully restricted system.

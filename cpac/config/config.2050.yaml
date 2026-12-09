@@ -1,15 +1,11 @@
-# Technology marginal abatement costs for planning year 2040.
-# The reference keeps the default PyPSA CO2 budget, a fraction of 1990.
-# The priced reference and the eleven exclusions have no CO2 constraint.
-# Their carbon price is written here after the reference has been solved.
-# Costs, demand, weather and the network stay fixed across the thirteen runs.
-# Existing AC lines and DC links may expand by 50%, except in NO-TRANSMISSION.
-# Technology costs come from the 2040 technology-data file.
-# Nuclear may expand above today's fleet. The nuclear exclusion freezes that.
-#   pixi run tmac-year year=2040
+# Carbon-price abatement curve for planning year 2050.
+# One fully available system at each carbon price. No technology is frozen.
+# Negative prices pay the system to emit and set the high baseline.
+# AC and DC lines may expand by 50%. There is no CO2 cap.
+#   pixi run cpac-year year=2050
 foresight: overnight
 planning_horizons:
-- 2040
+- 2050
 countries:
 - AT
 - BE
@@ -43,7 +39,7 @@ snapshots:
   start: 2013-01-01 00:00
   end: 2013-12-31 23:00
 costs:
-  year: 2040
+  year: 2050
   emission_prices:
     enable: false
     co2: 0.0
@@ -81,24 +77,23 @@ solving:
     load_shedding:
       enable: true
     model_kwargs:
-      solver_dir: resources/tmac/solver-tmp
+      solver_dir: resources/cpac/solver-tmp
   solver_options:
     gurobi-default:
       threads: 8
-tmac:
-  enable: true
-  co2_price: null
-  exclude: null
 data:
   costs:
     source: archive
     version: v0.16.0
 run:
-  prefix: tmac
+  prefix: cpac
   name: all
   scenarios:
     enable: true
-    file: tmac/scenarios/2040.yaml
+    file: cpac/scenarios/2050.yaml
   shared_resources:
     policy: base
   default_target_rule: all
+cpac:
+  enable: true
+  co2_price: null

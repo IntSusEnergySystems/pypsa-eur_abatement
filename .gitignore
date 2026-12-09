@@ -113,6 +113,7 @@ macc/**/*.csv
 # generated TMAC, TSMAC and SMAC tables
 smac/results/*.csv
 smac/coalitions.csv
+cpac/results/*.csv
 tmac/results/*.csv
 tmac/scenario_matrix.csv
 tsmac/results/*.csv

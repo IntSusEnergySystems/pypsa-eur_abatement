@@ -6,7 +6,7 @@ import pandas as pd
 import pypsa
 import pytest
 
-from tmac.existing_gas import apply_existing_gas, existing_gas_capacity
+from smac.existing_gas import apply_existing_gas, existing_gas_capacity
 
 
 def _inventory(path):

@@ -1275,13 +1275,9 @@ def extra_functionality(
     else:
         add_co2_atmosphere_constraint(n, snapshots)
 
-    from tmac.price import add_co2_price, configured_co2_price
+    from smac.price import add_co2_price, configured_co2_price
 
     co2_price = configured_co2_price(config)
-    if co2_price is None:
-        from smac.price import configured_co2_price as smac_co2_price
-
-        co2_price = smac_co2_price(config)
     if co2_price is not None:
         has_cap = (
             not n.global_constraints.empty
@@ -1521,36 +1517,27 @@ if __name__ == "__main__":
         rolling_horizon=cf_solving["rolling_horizon"],
     )
 
-    tmac_cfg = snakemake.config.get("tmac") or {}
     smac_cfg = snakemake.config.get("smac") or {}
-    if tmac_cfg.get("enable") or smac_cfg.get("enable"):
-        from tmac.existing_gas import apply_existing_gas
+    cpac_cfg = snakemake.config.get("cpac") or {}
+    if smac_cfg.get("enable") or cpac_cfg.get("enable"):
+        from smac.existing_gas import apply_existing_gas
 
         apply_existing_gas(n, int(str(planning_horizons)))
-
-    if tmac_cfg.get("freeze_investment"):
-        from tmac.exclude import freeze_all_investment
-
-        freeze_all_investment(n)
-    elif tmac_cfg.get("enable") or smac_cfg.get("enable"):
-        from tmac.exclude import (
+        from smac.exclude import (
             allow_nuclear_expansion,
             allow_transmission_expansion,
             exclude_technology,
         )
 
         allow_nuclear_expansion(n)
-        if smac_cfg.get("enable"):
-            excluded = smac_cfg.get("exclude") or []
-        else:
-            excluded = tmac_cfg.get("exclude") or []
+        excluded = smac_cfg.get("exclude") or [] if smac_cfg.get("enable") else []
         if isinstance(excluded, str):
             excluded = [excluded]
         excluded = [name for name in excluded if name]
         for name in excluded:
             exclude_technology(n, name)
-        # The priced system and every coalition that still has transmission
-        # use the same 50% cap, so those networks stay valid Shapley members.
+        # The priced system, CPAC and every coalition that still has transmission
+        # use the same 50% cap.
         if "transmission" not in {str(name).strip().lower() for name in excluded}:
             allow_transmission_expansion(n)
 

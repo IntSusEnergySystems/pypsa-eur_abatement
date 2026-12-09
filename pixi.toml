@@ -44,11 +44,8 @@ update-dags = """
 	snakemake --dag dot --forceall --configfile config/test/config.myopic.yaml | sed -n '/^digraph/,$ p' | dot -Tsvg -o doc/img/dag_myopic.svg
 """
 
-tmac = "python -m tmac.run"
-tmac-historic = "python -m tmac.historic"
-tsmac = "python -m tsmac.run"
 smac = "python -m smac.run"
-study = "python -m study.run"
+cpac = "python -m cpac.run"
 
 sync-locks = """
     pixi install -e default && \
@@ -57,14 +54,6 @@ sync-locks = """
     pixi workspace export conda-environment -e default envs/environment.yaml -n pypsa-eur
 """
 
-[tasks.tmac-year]
-cmd = "python -m tmac.run --year {{ year }}"
-args = ["year"]
-
-[tasks.tsmac-year]
-cmd = "python -m tsmac.run --year {{ year }}"
-args = ["year"]
-
 [tasks.smac-year]
 cmd = "python -m smac.run --year {{ year }}"
 args = ["year"]
@@ -72,15 +61,12 @@ args = ["year"]
 [tasks.smac-report]
 cmd = "python -m smac.run --report"
 
-[tasks.study-year]
-cmd = "python -m study.run --year {{ year }}"
+[tasks.cpac-year]
+cmd = "python -m cpac.run --year {{ year }}"
 args = ["year"]
 
-[tasks.study-report]
-cmd = "python -m study.run --report"
-
-[tasks.study-compare]
-cmd = "python -m study.postprocess"
+[tasks.cpac-report]
+cmd = "python -m cpac.run --report"
 
 [dependencies]
 atlite = ">=0.3,!=0.5.0"

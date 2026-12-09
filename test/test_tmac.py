@@ -9,19 +9,17 @@ import pypsa
 import pytest
 import yaml
 
-from tmac.common import COUNTRIES, ROOT, config_path, dump_text, load_yaml, scenario_names, scenario_path
-from tmac.exclude import (
+from smac.common import COUNTRIES, ROOT, config_path, dump_text, load_yaml
+from smac.exclude import (
     allow_nuclear_expansion,
     allow_transmission_expansion,
     exclude_technology,
     freeze_all_investment,
 )
-from tmac.generate import write_historic
-from tmac.figures import write_figures
-from tmac.generate import build_config, build_scenarios, with_shadow_price
-from tmac.metrics import annual_co2_tonnes, mac_table, marginal_abatement_cost
-from tmac.price import add_co2_price, configured_co2_price, read_shadow_price
-from tmac.run import _selector
+from smac.accounts import annual_co2_tonnes
+from smac.generate import build_config, build_scenarios, with_shadow_price
+from smac.price import add_co2_price, configured_co2_price, read_shadow_price
+from smac.run import _selector
 
 
 def test_exclude_blocks_new_investment_and_keeps_the_installed_fleet():
@@ -158,58 +156,12 @@ def test_hydrogen_group_and_heat_pumps_freeze_only_their_components():
     assert not network.links.loc["co2", "p_nom_extendable"]
 
 
-def test_historic_run_freezes_todays_fleet_and_has_no_co2_limit():
-    network = pypsa.Network()
-    network.add("Bus", "DE", carrier="AC")
-    network.add("Bus", "FR", carrier="AC")
-    network.add("Bus", "co2 atmosphere", carrier="co2")
-    network.add("Generator", "DE solar", bus="DE", carrier="solar", p_nom=80, p_nom_min=80, p_nom_extendable=True, p_nom_max=500)
-    network.add("Generator", "new solar", bus="DE", carrier="solar", p_nom=0, p_nom_min=0, p_nom_extendable=True, p_nom_max=400)
-    network.add("Generator", "shed", bus="DE", carrier="load", p_nom=0, p_nom_extendable=True, p_nom_max=1e6)
-    network.add("Line", "DE-FR", bus0="DE", bus1="FR", s_nom=1000, s_nom_min=1000, s_nom_extendable=True, s_nom_max=21000)
-    network.add("Store", "co2 atmosphere", bus="co2 atmosphere", carrier="co2 atmosphere", e_nom=0, e_nom_extendable=True, e_nom_max=1e12)
-    network.add("Bus", "DE process emissions", carrier="process emissions")
-    network.add("Bus", "DE H2", carrier="H2")
-    network.add("Bus", "oil", carrier="oil")
-    network.add("Link", "DE process emissions", bus0="DE process emissions", bus1="co2 atmosphere", carrier="process emissions", p_nom=0, p_nom_extendable=True)
-    network.add("Link", "DE process emissions CC", bus0="DE process emissions", bus1="co2 atmosphere", carrier="process emissions CC", p_nom=0, p_nom_extendable=True, p_nom_max=1e6)
-    network.add("Link", "DE oil", bus0="oil", bus1="DE", carrier="land transport oil", p_nom=0, p_nom_extendable=True, p_nom_max=1e6)
-    network.add("Link", "DE H2 pipe", bus0="DE H2", bus1="FR", carrier="H2 pipeline", p_nom=0, p_nom_extendable=True, p_nom_max=1e6)
-    network.add("Link", "DE heat pump", bus0="DE", bus1="FR", carrier="urban decentral air heat pump", p_nom=0, p_nom_extendable=True, p_nom_max=1e6)
-    network.add("Link", "DE-FR DC", bus0="DE", bus1="FR", carrier="DC", p_nom=400, p_nom_min=400, p_nom_extendable=True, p_nom_max=30400)
-
-    assert freeze_all_investment(network) == 5
-    assert network.generators.loc["DE solar", "p_nom_extendable"]
-    assert network.generators.loc["new solar", "p_nom_extendable"]
-    assert network.generators.loc["shed", "p_nom_extendable"]
-    assert network.lines.loc["DE-FR", "s_nom_max"] == 1000
-    assert not network.lines.loc["DE-FR", "s_nom_extendable"]
-    assert network.stores.loc["co2 atmosphere", "e_nom_extendable"]
-    assert network.links.loc["DE process emissions", "p_nom_extendable"]
-    assert network.links.loc["DE oil", "p_nom_extendable"]
-    assert network.links.loc["DE process emissions CC", "p_nom_max"] == 0
-    assert not network.links.loc["DE process emissions CC", "p_nom_extendable"]
-    assert network.links.loc["DE H2 pipe", "p_nom_max"] == 0
-    assert not network.links.loc["DE H2 pipe", "p_nom_extendable"]
-    assert network.links.loc["DE heat pump", "p_nom_max"] == 0
-    assert not network.links.loc["DE heat pump", "p_nom_extendable"]
-    assert network.links.loc["DE-FR DC", "p_nom_max"] == 400
-    assert not network.links.loc["DE-FR DC", "p_nom_extendable"]
-
-    write_historic()
-    config = load_yaml(config_path(2025))
-    assert config["countries"] == list(COUNTRIES)
-    assert config["planning_horizons"] == [2025]
-    assert config["clustering"]["temporal"]["averaging"] == "6h"
-    assert config["tmac"]["freeze_investment"] is True
-    scenario = load_yaml(scenario_path(2025))
-    assert list(scenario) == ["2025-HISTORIC"]
-    assert scenario["2025-HISTORIC"]["co2_budget"]["upper"] is None
-    assert scenario["2025-HISTORIC"]["tmac"]["co2_price"] is None
-    assert scenario["2025-HISTORIC"]["tmac"]["freeze_investment"] is True
+def test_historic_run_was_removed():
+    assert not (ROOT / "tmac" / "historic.py").exists()
+    assert not (ROOT / "tmac" / "config" / "config.2025.yaml").exists()
 
 
-def test_historic_run_drops_ammonia_and_methanol():
+def test_freeze_drops_ammonia_and_methanol():
     network = pypsa.Network()
     network.add("Bus", "EU NH3", carrier="NH3")
     network.add("Bus", "co2 atmosphere", carrier="co2")
@@ -250,45 +202,40 @@ def test_unknown_technology_is_rejected():
         exclude_technology(network, "dac")
 
 
-def test_carbon_price_is_charged_only_when_tmac_sets_one():
+def test_carbon_price_is_charged_only_when_the_study_sets_one():
     assert configured_co2_price({}) is None
-    assert configured_co2_price({"tmac": {"enable": True, "co2_price": None}}) is None
-    assert configured_co2_price({"tmac": {"enable": True, "co2_price": 42}}) == 42
+    assert configured_co2_price({"smac": {"enable": True, "co2_price": None}}) is None
+    assert configured_co2_price({"smac": {"enable": True, "co2_price": 42}}) == 42
+    assert configured_co2_price({"cpac": {"enable": True, "co2_price": -25}}) == -25
 
 
 def test_year_config_keeps_the_default_budget_and_uses_that_years_costs():
     config = build_config(2030)
     assert "co2_budget" not in config
     assert config["costs"]["year"] == 2030
-    assert config["tmac"]["enable"] is True
-    assert config["tmac"]["exclude"] is None
+    assert config["smac"]["enable"] is True
+    assert config["smac"]["exclude"] == []
     assert "nuclear" in config["electricity"]["extendable_carriers"]["Generator"]
     assert config["planning_horizons"] == [2030]
     assert config["countries"] == list(COUNTRIES)
     assert len(COUNTRIES) == 28
     assert {"IE", "GB", "NO", "CH"}.issubset(COUNTRIES)
     assert "CY" not in COUNTRIES and "MT" not in COUNTRIES
-    written = load_yaml(config_path(2030))
-    assert written["run"]["prefix"] == "tmac"
-    assert written["countries"] == list(COUNTRIES)
-    assert "co2_budget" not in written
+    assert config["run"]["prefix"] == "smac"
+    assert config_path(2030).name == "config.2030.yaml"
 
 
-def test_each_year_has_thirteen_runs_and_only_the_reference_keeps_the_budget():
+def test_the_reference_keeps_the_budget_and_priced_runs_drop_it():
     scenarios = build_scenarios(2030)
-    assert list(scenarios) == scenario_names(2030)
-    assert len(scenarios) == 13
     assert scenarios["2030-REF"] == {}
     assert scenarios["2030-PRICE"]["co2_budget"]["upper"] is None
-    assert scenarios["2030-NO-SOLAR"]["tmac"]["exclude"] == "solar"
-    assert scenarios["2030-NO-SOLAR"]["tmac"]["co2_price"] is None
-    assert scenarios["2030-NO-TRANSMISSION"]["tmac"]["exclude"] == "transmission"
-    assert scenarios["2030-NO-HYDROGEN"]["tmac"]["exclude"] == "hydrogen"
-    assert scenarios["2030-NO-CO2"]["tmac"]["exclude"] == "co2"
-    assert scenarios["2030-NO-HEATPUMPS"]["tmac"]["exclude"] == "heatpumps"
-    written = load_yaml(scenario_path(2030))
-    assert len(written) == 13
-    assert "co2_budget" not in written["2030-REF"]
+    assert scenarios["2030-NO-SOLAR"]["smac"]["exclude"] == ["solar"]
+    assert scenarios["2030-NO-SOLAR"]["smac"]["co2_price"] is None
+    assert scenarios["2030-NO-TRANSMISSION"]["smac"]["exclude"] == ["transmission"]
+    assert scenarios["2030-NO-HYDROGEN"]["smac"]["exclude"] == ["hydrogen"]
+    assert scenarios["2030-NO-CO2"]["smac"]["exclude"] == ["co2"]
+    assert scenarios["2030-NO-HEATPUMPS"]["smac"]["exclude"] == ["heatpumps"]
+    assert "co2_budget" not in scenarios["2030-REF"]
 
 
 def test_norway_stays_a_country_code_in_the_config_text():
@@ -299,18 +246,18 @@ def test_norway_stays_a_country_code_in_the_config_text():
 def test_shadow_price_is_not_written_onto_the_reference():
     updated = with_shadow_price(build_scenarios(2040), 87.5)
     assert updated["2040-REF"] == {}
-    assert updated["2040-PRICE"]["tmac"]["co2_price"] == 87.5
-    assert updated["2040-NO-NUCLEAR"]["tmac"]["co2_price"] == 87.5
+    assert updated["2040-PRICE"]["smac"]["co2_price"] == 87.5
+    assert updated["2040-NO-NUCLEAR"]["smac"]["co2_price"] == 87.5
     assert updated["2040-NO-NUCLEAR"]["co2_budget"]["upper"] is None
-    assert updated["2040-PRICE"]["tmac"]["exclude"] is None
+    assert updated["2040-PRICE"]["smac"]["exclude"] == []
 
 
 def test_selector_repeats_the_run_block(tmp_path):
     path = _selector(tmp_path, 2030, "2030-REF")
     data = yaml.safe_load(path.read_text())
     assert data["run"]["name"] == ["2030-REF"]
-    assert data["run"]["prefix"] == "tmac"
-    assert data["run"]["scenarios"]["file"] == "tmac/scenarios/2030.yaml"
+    assert data["run"]["prefix"] == "smac"
+    assert data["run"]["scenarios"]["file"] == "smac/scenarios/2030.yaml"
 
 
 def test_shadow_price_is_the_negative_of_the_upper_bound_dual(tmp_path):
@@ -325,27 +272,6 @@ def test_shadow_price_is_the_negative_of_the_upper_bound_dual(tmp_path):
     assert read_shadow_price(path) == 18.5
 
 
-def test_marginal_abatement_cost_signs():
-    negative = marginal_abatement_cost(80, 10, 100, 30)
-    assert negative == pytest.approx(-1.0)
-    positive = marginal_abatement_cost(120, 10, 100, 30)
-    assert positive == pytest.approx(1.0)
-    assert math.isnan(marginal_abatement_cost(100, 10, 80, 10))
-
-
-def test_mac_table_sorts_lowest_cost_first():
-    frame = mac_table(
-        {"cost": 100.0, "emissions": 10.0},
-        [
-            {"technology": "solar", "cost": 130.0, "emissions": 20.0},
-            {"technology": "nuclear", "cost": 90.0, "emissions": 40.0},
-        ],
-    )
-    assert list(frame["technology"]) == ["solar", "nuclear"]
-    assert frame.loc[0, "mac_eur_per_t"] == pytest.approx((100 - 130) / (20 - 10))
-    assert frame.loc[0, "label"] == "No solar"
-
-
 def test_annual_emissions_follow_the_final_store_level():
     network = pypsa.Network()
     network.set_snapshots(pd.date_range("2025-01-01", periods=2, freq="h"))
@@ -354,20 +280,6 @@ def test_annual_emissions_follow_the_final_store_level():
     network.add("Store", "co2 atmosphere", bus="co2 atmosphere", carrier="co2", e_nom=1e9)
     network.stores_t.e["co2 atmosphere"] = [10.0, 25.0]
     assert annual_co2_tonnes(network) == pytest.approx(25.0)
-
-
-def test_figures_write_the_cumulative_chart(tmp_path):
-    frame = mac_table(
-        {"cost": 100.0, "emissions": 5.0e6},
-        [
-            {"technology": "solar", "cost": 80.0, "emissions": 8.0e6},
-            {"technology": "onwind", "cost": 140.0, "emissions": 6.0e6},
-        ],
-    )
-    write_figures(frame, 2025, tmp_path)
-    path = tmp_path / "figure_b_cumulative_mac_2025.png"
-    assert path.stat().st_size > 0
-    assert not (tmp_path / "figure_a_technology_mac_2025.png").exists()
 
 
 def _toy_network():

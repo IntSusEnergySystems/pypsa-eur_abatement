@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""One colour for each technology, shared by TMAC, TSMAC and SMAC."""
+"""One colour for each technology, shared by SMAC and CPAC."""
 
 from __future__ import annotations
 

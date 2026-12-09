@@ -1,3 +1,111 @@
+2050-REF: {}
+2050-PRICE:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 558.9189843361457
+    exclude: []
+2050-NO-SOLAR:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 558.9189843361457
+    exclude:
+    - solar
+2050-NO-ONWIND:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 558.9189843361457
+    exclude:
+    - onwind
+2050-NO-OFFWIND:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 558.9189843361457
+    exclude:
+    - offwind
+2050-NO-NUCLEAR:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 558.9189843361457
+    exclude:
+    - nuclear
+2050-NO-BATTERIES:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 558.9189843361457
+    exclude:
+    - batteries
+2050-NO-ELECTROLYSIS:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 558.9189843361457
+    exclude:
+    - electrolysis
+2050-NO-RENOVATION:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 558.9189843361457
+    exclude:
+    - renovation
+2050-NO-TRANSMISSION:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 558.9189843361457
+    exclude:
+    - transmission
+2050-NO-HYDROGEN:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 558.9189843361457
+    exclude:
+    - hydrogen
+2050-NO-CO2:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 558.9189843361457
+    exclude:
+    - co2
+2050-NO-HEATPUMPS:
+  co2_budget:
+    upper: null
+    lower: null
+  smac:
+    enable: true
+    co2_price: 558.9189843361457
+    exclude:
+    - heatpumps
 2050-SMAC-hydrogen+onwind:
   co2_budget:
     upper: null

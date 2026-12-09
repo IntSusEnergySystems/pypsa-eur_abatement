@@ -1,0 +1,91 @@
+2030-CPAC-m50:
+  co2_budget:
+    upper: null
+    lower: null
+  cpac:
+    enable: true
+    co2_price: -50
+2030-CPAC-m25:
+  co2_budget:
+    upper: null
+    lower: null
+  cpac:
+    enable: true
+    co2_price: -25
+2030-CPAC-0:
+  co2_budget:
+    upper: null
+    lower: null
+  cpac:
+    enable: true
+    co2_price: 0
+2030-CPAC-25:
+  co2_budget:
+    upper: null
+    lower: null
+  cpac:
+    enable: true
+    co2_price: 25
+2030-CPAC-50:
+  co2_budget:
+    upper: null
+    lower: null
+  cpac:
+    enable: true
+    co2_price: 50
+2030-CPAC-75:
+  co2_budget:
+    upper: null
+    lower: null
+  cpac:
+    enable: true
+    co2_price: 75
+2030-CPAC-100:
+  co2_budget:
+    upper: null
+    lower: null
+  cpac:
+    enable: true
+    co2_price: 100
+2030-CPAC-150:
+  co2_budget:
+    upper: null
+    lower: null
+  cpac:
+    enable: true
+    co2_price: 150
+2030-CPAC-200:
+  co2_budget:
+    upper: null
+    lower: null
+  cpac:
+    enable: true
+    co2_price: 200
+2030-CPAC-300:
+  co2_budget:
+    upper: null
+    lower: null
+  cpac:
+    enable: true
+    co2_price: 300
+2030-CPAC-400:
+  co2_budget:
+    upper: null
+    lower: null
+  cpac:
+    enable: true
+    co2_price: 400
+2030-CPAC-500:
+  co2_budget:
+    upper: null
+    lower: null
+  cpac:
+    enable: true
+    co2_price: 500
+2030-CPAC-700:
+  co2_budget:
+    upper: null
+    lower: null
+  cpac:
+    enable: true
+    co2_price: 700

@@ -4,16 +4,16 @@
 
 """Read solved coalitions and write the Shapley abatement costs.
 
-A year is written only when every coalition on the ten removal orders exists.
-Missing combined removals are left for ``python -m smac.run``. This does not
-rewrite a TMAC table.
+A Shapley year is written only when every coalition on the ten removal orders
+exists. The reference-versus-priced comparison is written whenever those two
+networks exist.
 """
 
 from __future__ import annotations
 
 import pandas as pd
 
-from smac.common import RESULTS_DIR, YEARS, coalition_path
+from smac.common import RESULTS_DIR, YEARS, coalition_path, locate_network, priced_name, reference_name
 from smac.metrics import contributions
 from smac.permutations import coalitions, removal_orders
 
@@ -38,7 +38,7 @@ def collect_year(year: int) -> pd.DataFrame:
     """Shapley table for one year. Raises if a coalition has not been solved."""
     import pypsa
 
-    from tmac.metrics import annual_co2_tonnes, resource_cost
+    from smac.accounts import annual_co2_tonnes, resource_cost
 
     missing = missing_coalitions(year)
     if missing:
@@ -82,12 +82,35 @@ def write_year(year: int) -> bool:
     return True
 
 
+def write_system_comparison(years: list[int] | None = None) -> None:
+    """Compare the reference and the priced system for each solved year."""
+    from smac.figures import figure_reference_priced
+    from smac.system import comparison_table
+
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    for year in years or list(YEARS):
+        missing = [
+            name
+            for name in (reference_name(year), priced_name(year))
+            if not locate_network(name).exists()
+        ]
+        if missing:
+            print(f"Leave the {year} system comparison out: {', '.join(missing)} is not solved.", flush=True)
+            continue
+        frame = comparison_table(year)
+        path = RESULTS_DIR / f"reference_priced_{year}.csv"
+        frame.to_csv(path, index=False)
+        figure_reference_priced(frame, year)
+        print(f"Wrote {path.name}.", flush=True)
+
+
 def write_available(years: list[int] | None = None) -> None:
-    """Write the method charts, every complete year, and the combined table."""
+    """Write the method charts, the system comparison, every complete year, and the combined table."""
     from smac.figures import figure_method, figure_removal_orders
 
     figure_method()
     figure_removal_orders()
+    write_system_comparison(years)
     written = []
     for year in years or list(YEARS):
         if write_year(year):

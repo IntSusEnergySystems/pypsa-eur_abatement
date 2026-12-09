@@ -1,10 +1,10 @@
 # Shapley abatement costs for planning year 2040.
-# Combined removals only. The priced system and the single exclusions stay in TMAC.
+# The reference keeps the default PyPSA CO2 budget.
+# The priced system, the eleven exclusions and the combined removals have no CO2 cap.
 # New investment in the named technologies is frozen. Existing plants stay.
-# AC and DC lines may expand by 50% unless transmission is one of the frozen groups.
-# The carbon price is the 2040 TMAC reference shadow price, 670.733 EUR/t.
-# There is no CO2 cap. The carbon payment is not part of the resource cost.
-#   pixi run study-year year=2040
+# AC and DC lines may expand by 50% unless transmission is frozen.
+# The carbon price is the 2040 reference shadow price, 670.733 EUR/t.
+#   pixi run smac-year year=2040
 foresight: overnight
 planning_horizons:
 - 2040
@@ -83,6 +83,10 @@ solving:
   solver_options:
     gurobi-default:
       threads: 8
+smac:
+  enable: true
+  co2_price: null
+  exclude: []
 data:
   costs:
     source: archive
@@ -96,7 +100,3 @@ run:
   shared_resources:
     policy: base
   default_target_rule: all
-smac:
-  enable: true
-  co2_price: null
-  exclude: []

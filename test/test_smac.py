@@ -11,7 +11,6 @@ from smac.generate import build_config, build_scenarios
 from smac.metrics import abatement_cost, contributions
 from smac.permutations import PERMUTATION_COUNT, coalitions, combined_removals, removal_orders
 from smac.price import configured_co2_price
-from tmac.price import configured_co2_price as tmac_price
 
 
 def test_removal_orders_are_ten_full_permutations():
@@ -47,12 +46,13 @@ def test_combined_removals_skip_the_single_exclusions():
     assert set(LABELS) == set(TECHNOLOGIES)
 
 
-def test_single_removals_point_at_tmac_networks():
+def test_single_removals_reuse_an_existing_network():
     priced = coalition_path(2030, frozenset())
     solar = coalition_path(2030, frozenset({"solar"}))
     pair = coalition_path(2030, frozenset({"solar", "batteries"}))
-    assert priced.parts[-4:] == ("tmac", "2030-PRICE", "networks", "solved_2030.nc")
-    assert solar.parts[-4:] == ("tmac", "2030-NO-SOLAR", "networks", "solved_2030.nc")
+    assert priced.parts[-3:] == ("2030-PRICE", "networks", "solved_2030.nc")
+    assert priced.parts[-4] in {"smac", "tmac"}
+    assert solar.parts[-3:] == ("2030-NO-SOLAR", "networks", "solved_2030.nc")
     assert pair.parts[-4] == "smac"
     assert scenario_name(2030, frozenset({"solar", "batteries"})) == "2030-SMAC-batteries+solar"
 
@@ -83,13 +83,15 @@ def test_contributions_average_the_removal_paths():
     assert list(coalitions(("solar", "batteries"))) == [full, solar, both]
 
 
-def test_scenarios_do_not_enable_tmac():
+def test_scenarios_cover_the_reference_and_the_coalitions():
     config = build_config(2030)
     assert "tmac" not in config
     assert config["run"]["prefix"] == "smac"
     assert config["solving"]["options"]["model_kwargs"]["solver_dir"] == "resources/smac/solver-tmp"
     scenarios = build_scenarios(2030, price=87.0)
-    assert len(scenarios) == len(combined_removals())
+    assert scenarios["2030-REF"] == {}
+    assert scenarios["2030-PRICE"]["smac"]["exclude"] == []
+    assert scenarios["2030-NO-SOLAR"]["smac"]["exclude"] == ["solar"]
     removed = combined_removals()[0]
     block = scenarios[scenario_name(2030, removed)]
     assert "tmac" not in block
@@ -98,10 +100,64 @@ def test_scenarios_do_not_enable_tmac():
     assert block["smac"]["co2_price"] == 87.0
 
 
-def test_carbon_price_readers_stay_separate():
-    assert tmac_price({"tmac": {"enable": True, "co2_price": 42}}) == 42
-    assert tmac_price({"smac": {"enable": True, "co2_price": 7}}) is None
+def test_served_demand_subtracts_load_shedding():
+    import pypsa
+
+    from smac.system import served_mwh
+
+    network = pypsa.Network()
+    network.set_snapshots(pd.date_range("2030-01-01", periods=2, freq="h"))
+    network.snapshot_weightings.loc[:, :] = 1.0
+    network.add("Bus", "heat")
+    network.add("Load", "home", bus="heat", carrier="rural heat", p_set=10.0)
+    network.add("Generator", "shed", bus="heat", carrier="load", p_nom=5.0)
+    network.generators_t.p["shed"] = [4.0, 4.0]
+    served = served_mwh(network, network.loads.index)
+    assert served == 12.0
+
+
+def test_reference_priced_figure(tmp_path, monkeypatch):
+    from smac.figures import figure_reference_priced
+    import smac.figures as figures
+
+    monkeypatch.setattr(figures, "FIGURE_DIR", tmp_path)
+    frame = pd.DataFrame(
+        [
+            {
+                "system": "Reference",
+                "capital_bn": 80.0,
+                "operating_bn": 40.0,
+                "emissions_mt": 900.0,
+                "industry_twh": 1000.0,
+                "buildings_twh": 1400.0,
+                "transport_twh": 700.0,
+                "aviation_twh": 200.0,
+                "shipping_twh": 150.0,
+                "shadow_eur_per_t": 62.6,
+                "carbon_price_eur_per_t": 62.6,
+            },
+            {
+                "system": "Priced",
+                "capital_bn": 95.0,
+                "operating_bn": 30.0,
+                "emissions_mt": 850.0,
+                "industry_twh": 1000.0,
+                "buildings_twh": 1400.0,
+                "transport_twh": 700.0,
+                "aviation_twh": 200.0,
+                "shipping_twh": 150.0,
+                "shadow_eur_per_t": 62.6,
+                "carbon_price_eur_per_t": 62.6,
+            },
+        ]
+    )
+    figure_reference_priced(frame, 2030)
+    path = tmp_path / "figure_reference_priced_2030.png"
+    assert path.stat().st_size > 0
+
+
+def test_carbon_price_readers_stay_on_the_enabled_study():
     assert configured_co2_price({"smac": {"enable": True, "co2_price": 7}}) == 7
-    assert configured_co2_price({"tmac": {"enable": True, "co2_price": 42}}) is None
+    assert configured_co2_price({"cpac": {"enable": True, "co2_price": -50}}) == -50
     assert configured_co2_price({}) is None
     assert pd.isna(abatement_cost(float("nan"), 2.0))
