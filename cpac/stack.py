@@ -5,9 +5,13 @@
 """Attribute the fall in atmosphere CO2 along the carbon-price ladder.
 
 The baseline is the lowest price, where the system is paid to emit. Each
-higher price is compared with that baseline. Power-sector CO2 is shared across
-the clean generators that increased. The bands are scaled so they sum to the
-change in the atmosphere store, including a store level below zero.
+higher price is compared with that baseline. A band is a technology that
+lowers emissions. Power-plant CO2 is shared across the clean generators that
+increased. Oil and gas boiler CO2, and the refining that served them, is
+shared by heat pumps and electric boilers in proportion to the extra heat
+each delivers. SMR CO2 is credited to electrolysis. Biomass with carbon
+capture is kept separate from other biomass. The bands are scaled so they
+sum to the change in the atmosphere store.
 """
 
 from __future__ import annotations
@@ -23,12 +27,15 @@ BANDS = (
     "Offshore wind",
     "Nuclear",
     "Heat pumps",
+    "Electric boilers",
     "Renovation",
     "Electrolysis",
     "Hydrogen",
     "DAC",
     "Transport",
     "Biomass",
+    "BECCS",
+    "Synthetic fuels",
     "Other",
 )
 
@@ -53,8 +60,20 @@ def wedge_name(carrier: str) -> str:
         return "Electrolysis"
     if name in {"coal", "coal cc", "ccgt", "ccgt cc", "ocgt", "oil", "lignite"} or "gas chp" in name:
         return "Power"
+    if "oil boiler" in name:
+        return "Oil boilers"
+    if "gas boiler" in name:
+        return "Gas boilers"
+    if "oil refining" in name or name.endswith(" oil primary"):
+        return "Oil refining"
+    if name in {"smr", "smr cc"} or name.startswith("smr "):
+        return "SMR"
+    if any(token in name for token in ("electrobiofuel", "fischer-tropsch", "sabatier")):
+        return "Synthetic fuels"
     if any(token in name for token in ("land transport", "shipping", "kerosene", "aviation", "machinery")):
         return "Transport"
+    if ("biomass" in name or "biogas" in name or "bioliquid" in name) and " cc" in name:
+        return "BECCS"
     if "biomass" in name or "biogas" in name or "bioliquid" in name:
         return "Biomass"
     if any(token in name for token in ("industry", "naphtha", "process", "hydrogen", "h2")):
@@ -103,14 +122,24 @@ def _generation_mwh(network: pypsa.Network) -> dict[str, float]:
     return produced
 
 
+def _take(change: pd.Series, name: str) -> float:
+    if name not in change.index:
+        return 0.0
+    value = float(change.pop(name))
+    return value
+
+
 def attribute(baseline: dict, current: dict) -> dict[str, float]:
     """Tonnes avoided since the baseline, scaled to the atmosphere-store change.
 
     A negative total means the store rose. A total larger than the baseline
-    store means the later system is net negative.
+    store means the later system is net negative. Fossil boilers and SMR are
+    not given a band: their decline is credited to the technology that replaces them.
     """
     change = baseline["carriers"].subtract(current["carriers"], fill_value=0.0)
-    power = float(change.pop("Power")) if "Power" in change.index else 0.0
+    power = _take(change, "Power")
+    boilers = _take(change, "Oil boilers") + _take(change, "Gas boilers") + _take(change, "Oil refining")
+    smr = _take(change, "SMR")
     extra = {
         name: max(0.0, current["generation"].get(name, 0.0) - baseline["generation"].get(name, 0.0))
         for name in _POWER
@@ -122,6 +151,21 @@ def attribute(baseline: dict, current: dict) -> dict[str, float]:
             bands[name] = bands.get(name, 0.0) + power * value / extra_total
     else:
         bands["Other"] = bands.get("Other", 0.0) + power
+    extra_heat = {
+        "Heat pumps": max(0.0, current.get("heat_pumps", 0.0) - baseline.get("heat_pumps", 0.0)),
+        "Electric boilers": max(0.0, current.get("electric_boilers", 0.0) - baseline.get("electric_boilers", 0.0)),
+    }
+    extra_heat_total = sum(extra_heat.values())
+    if extra_heat_total > 0.0 and boilers > 0.0:
+        for name, value in extra_heat.items():
+            bands[name] = bands.get(name, 0.0) + boilers * value / extra_heat_total
+    else:
+        bands["Other"] = bands.get("Other", 0.0) + boilers
+    extra_hydrogen = max(0.0, current.get("electrolysis", 0.0) - baseline.get("electrolysis", 0.0))
+    if extra_hydrogen > 0.0 and smr > 0.0:
+        bands["Electrolysis"] = bands.get("Electrolysis", 0.0) + smr
+    else:
+        bands["Other"] = bands.get("Other", 0.0) + smr
     target = float(baseline["store"]) - float(current["store"])
     raw = sum(bands.values())
     if raw == 0.0:
@@ -130,9 +174,32 @@ def attribute(baseline: dict, current: dict) -> dict[str, float]:
     return {name: value * target / raw for name, value in bands.items()}
 
 
+def _outgoing_mwh(network: pypsa.Network, carriers: pd.Index, port: str) -> float:
+    """Energy leaving the link on ``port``. A negative flow is output."""
+    flows = getattr(network.links_t, port, None)
+    if flows is None or flows.empty or len(carriers) == 0:
+        return 0.0
+    present = [name for name in carriers if name in flows.columns]
+    if not present:
+        return 0.0
+    years = represented_years(network)
+    if years <= 0.0:
+        return 0.0
+    weight = network.snapshot_weightings["objective"]
+    delivered = -float(flows[present].mul(weight, axis=0).sum().sum())
+    return max(delivered, 0.0) / years
+
+
 def snapshot(network: pypsa.Network) -> dict:
+    carriers = network.links.carrier.astype(str)
+    heat_pumps = network.links.index[carriers.str.contains("heat pump", case=False)]
+    electric_boilers = network.links.index[carriers.str.contains("resistive", case=False)]
+    electrolysis = network.links.index[carriers.eq("H2 Electrolysis")]
     return {
         "store": annual_co2_tonnes(network),
         "carriers": _carrier_co2_tonnes(network),
         "generation": _generation_mwh(network),
+        "heat_pumps": _outgoing_mwh(network, heat_pumps, "p0"),
+        "electric_boilers": _outgoing_mwh(network, electric_boilers, "p1"),
+        "electrolysis": _outgoing_mwh(network, electrolysis, "p1"),
     }

@@ -33,11 +33,23 @@ Draw the curve from networks that are already solved:
 pixi run cpac-report
 ```
 
-## Figure
+## Figures
 
 `figure_price_curve_{year}.png` is the stacked emissions curve. The top of
 the coloured area is the emissions of the lowest price. Each band is the
 reduction from that baseline, and the bands sum to the fall in the atmosphere
 store. The lower edge is that store, so it crosses zero when removal exceeds
-emissions. Transmission and batteries have no direct emissions; their effect
-is inside the electricity bands.
+emissions. Oil and gas boilers are not drawn as abatement: the CO2 they
+stop emitting is shared by heat pumps and electric boilers in proportion to
+the extra heat each delivers in that solve. SMR is credited to electrolysis.
+BECCS is the CO2 removed by biomass with carbon capture.
+Transmission and batteries have no direct emissions; their effect is inside
+the electricity bands. The technology colours are the same ones used in the
+SMAC charts.
+
+`figure_capacity_{year}.png` is installed power against the carbon price.
+`figure_costs_{year}.png` splits capital and operating cost, then shows those
+two beside the carbon payment. The payment is outside the resource cost.
+`figure_supply_{year}.png` is electricity generation and heat delivered, so
+the boilers falling and the heat pumps rising are visible as energy, not only
+as capacity.
