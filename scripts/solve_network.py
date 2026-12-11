@@ -1534,8 +1534,14 @@ if __name__ == "__main__":
         if isinstance(excluded, str):
             excluded = [excluded]
         excluded = [name for name in excluded if name]
+        resource_dir = Path(snakemake.input.network).resolve().parent.parent
         for name in excluded:
-            exclude_technology(n, name)
+            exclude_technology(
+                n,
+                name,
+                planning_year=int(str(planning_horizons)),
+                resource_dir=resource_dir,
+            )
         # The priced system, CPAC and every coalition that still has transmission
         # use the same 50% cap.
         if "transmission" not in {str(name).strip().lower() for name in excluded}:

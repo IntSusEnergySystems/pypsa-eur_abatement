@@ -1391,7 +1391,7 @@ solving:
     SAFE: false
   solver:
     name: gurobi
-    options: "gurobi-default"
+    options: "gurobi-numeric-focus"
   solver_options:
     "highs-default":
       threads: 1

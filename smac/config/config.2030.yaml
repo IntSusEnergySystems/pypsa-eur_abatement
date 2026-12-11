@@ -1,9 +1,9 @@
 # Shapley abatement costs for planning year 2030.
 # The reference keeps the default PyPSA CO2 budget.
-# The priced system, the eleven exclusions and the combined removals have no CO2 cap.
+# The priced system, the fifteen exclusions and the combined removals have no CO2 cap.
 # New investment in the named technologies is frozen. Existing plants stay.
 # AC and DC lines may expand by 50% unless transmission is frozen.
-# The carbon price is the 2030 reference shadow price, 62.6213 EUR/t.
+# The carbon price is written after the reference solve.
 #   pixi run smac-year year=2030
 foresight: overnight
 planning_horizons:
@@ -80,9 +80,21 @@ solving:
       enable: true
     model_kwargs:
       solver_dir: resources/smac/solver-tmp
+  solver:
+    name: gurobi
+    options: gurobi-numeric-focus
   solver_options:
-    gurobi-default:
+    gurobi-numeric-focus:
+      NumericFocus: 3
+      method: 2
+      crossover: 0
+      BarHomogeneous: 1
+      BarConvTol: 1.0e-05
+      FeasibilityTol: 0.0001
+      OptimalityTol: 0.0001
+      ObjScale: -0.5
       threads: 8
+      Seed: 123
 smac:
   enable: true
   co2_price: null

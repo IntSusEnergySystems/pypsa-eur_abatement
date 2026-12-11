@@ -5,7 +5,7 @@
 """Solve the Shapley study, then write its costs.
 
 Each year solves the reference, reads its CO2 shadow price, then solves the
-priced system, the eleven single exclusions and the combined removals. A
+priced system, the fifteen single exclusions and the combined removals. A
 network that already exists, including one solved earlier under ``results/tmac``,
 is kept. This does not start unless invoked.
 

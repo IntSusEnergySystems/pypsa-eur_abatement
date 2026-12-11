@@ -199,7 +199,7 @@ def test_freeze_drops_ammonia_and_methanol():
 def test_unknown_technology_is_rejected():
     network = pypsa.Network()
     with pytest.raises(ValueError, match="Unknown technology"):
-        exclude_technology(network, "dac")
+        exclude_technology(network, "tidal")
 
 
 def test_carbon_price_is_charged_only_when_the_study_sets_one():

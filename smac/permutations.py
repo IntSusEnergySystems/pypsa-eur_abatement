@@ -2,9 +2,9 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""Ten removal orders, shared by every SMAC planning year.
+"""Fifteen removal orders, shared by every SMAC planning year.
 
-Each order removes all eleven technologies, one at a time. The orders are a
+Each order removes all fifteen technologies, one at a time. The orders are a
 fixed-seed sample. The same sample is used in 2030, 2040 and 2050.
 """
 
@@ -15,11 +15,11 @@ import random
 from smac.common import TECHNOLOGIES
 
 SEED = 20260301
-PERMUTATION_COUNT = 10
+PERMUTATION_COUNT = 15
 
 
 def removal_orders(count: int = PERMUTATION_COUNT, seed: int = SEED) -> tuple[tuple[str, ...], ...]:
-    """Return ``count`` distinct permutations of the eleven technologies."""
+    """Return ``count`` distinct permutations of the fifteen technologies."""
     if count < 1:
         raise ValueError("Select at least one permutation.")
     pool = list(TECHNOLOGIES)

@@ -32,6 +32,10 @@ _SHORT = {
     "hydrogen": "Hydrogen",
     "co2": "CO2",
     "heatpumps": "Heat pumps",
+    "dac": "DAC",
+    "beccs": "BECCS",
+    "efficiency": "Efficiency",
+    "industry": "Industry",
 }
 
 
@@ -42,10 +46,10 @@ def figure_method() -> None:
     axis.set_xlim(0, 12)
     axis.set_ylim(0, 10)
     steps = (
-        (0.3, "All eleven\navailable"),
-        (3.3, "Ten\navailable"),
+        (0.3, "All fifteen\navailable"),
+        (3.3, "Fourteen\navailable"),
         (6.3, "Fewer still\navailable"),
-        (9.3, "None of the eleven\navailable"),
+        (9.3, "None of the fifteen\navailable"),
     )
     for left, text in steps:
         _box(axis, left, 7.15, 2.4, 1.45, text, "#f4f1ea")
@@ -60,13 +64,13 @@ def figure_method() -> None:
         va="center",
         fontsize=9,
     )
-    _box(axis, 0.3, 4.15, 3.6, 1.7, "φC\naverage of the ten ΔC\npositive: lower resource cost", "#f7e7c1")
-    _box(axis, 4.2, 4.15, 3.6, 1.7, "φE\naverage of the ten ΔE\npositive: lower emissions", "#d9ead3")
+    _box(axis, 0.3, 4.15, 3.6, 1.7, "φC\naverage of the fifteen ΔC\npositive: lower resource cost", "#f7e7c1")
+    _box(axis, 4.2, 4.15, 3.6, 1.7, "φE\naverage of the fifteen ΔE\npositive: lower emissions", "#d9ead3")
     _box(axis, 8.1, 4.15, 3.6, 1.7, "Abatement cost\n−φC / φE\nnegative: cuts emissions\nand saves cost", "#d6e3f0")
     _box(axis, 0.3, 0.85, 3.6, 1.9, "Nothing frozen\nTMAC priced run\nread, not solved again", "#eeeeee")
     _box(axis, 4.2, 0.85, 3.6, 1.9, "One technology frozen\nTMAC exclusion\nread, not solved again", "#eeeeee")
     _box(axis, 8.1, 0.85, 3.6, 1.9, "Two or more frozen\nSMAC solve\nnew investment only", "#eeeeee")
-    figure.suptitle("Shapley abatement cost: one removal order, then the average of ten", fontsize=13)
+    figure.suptitle("Shapley abatement cost: one removal order, then the average of fifteen", fontsize=13)
     figure.tight_layout()
     _save(figure, "figure_method.png")
 
@@ -81,7 +85,7 @@ def figure_removal_orders() -> None:
             axis.add_patch(
                 plt.Rectangle((column, row), 1, 1, facecolor=COLORS[technology], edgecolor="white", linewidth=2)
             )
-            axis.text(column + 0.5, row + 0.5, _SHORT[technology], ha="center", va="center", fontsize=7)
+            axis.text(column + 0.5, row + 0.5, _SHORT[technology], ha="center", va="center", fontsize=6.5)
     axis.set_xlim(0, width)
     axis.set_ylim(0, len(orders))
     axis.invert_yaxis()

@@ -4,7 +4,7 @@
 
 """Read solved coalitions and write the Shapley abatement costs.
 
-A Shapley year is written only when every coalition on the ten removal orders
+A Shapley year is written only when every coalition on the fifteen removal orders
 exists. The reference-versus-priced comparison is written whenever those two
 networks exist.
 """

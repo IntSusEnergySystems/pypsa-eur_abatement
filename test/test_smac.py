@@ -13,13 +13,14 @@ from smac.permutations import PERMUTATION_COUNT, coalitions, combined_removals, 
 from smac.price import configured_co2_price
 
 
-def test_removal_orders_are_ten_full_permutations():
+def test_removal_orders_are_fifteen_full_permutations():
     orders = removal_orders()
-    assert len(orders) == PERMUTATION_COUNT == 10
-    assert len(set(orders)) == 10
+    assert len(orders) == PERMUTATION_COUNT == 15
+    assert len(set(orders)) == 15
+    assert {"dac", "beccs", "efficiency", "industry"}.issubset(TECHNOLOGIES)
     for order in orders:
         assert sorted(order) == sorted(TECHNOLOGIES)
-        assert len(order) == 11
+        assert len(order) == 15
 
 
 def test_combined_removals_skip_the_single_exclusions():
@@ -38,7 +39,7 @@ def test_combined_removals_skip_the_single_exclusions():
                 intermediates.add(key)
     assert singles
     assert all(len(item) == 1 for item in singles)
-    assert len(intermediates) <= 10 * 9
+    assert len(intermediates) <= PERMUTATION_COUNT * (len(TECHNOLOGIES) - 2)
     assert intermediates.issubset(set(removals))
     assert not singles.intersection(removals)
     assert all(len(item) >= 2 for item in removals)
@@ -88,10 +89,22 @@ def test_scenarios_cover_the_reference_and_the_coalitions():
     assert "tmac" not in config
     assert config["run"]["prefix"] == "smac"
     assert config["solving"]["options"]["model_kwargs"]["solver_dir"] == "resources/smac/solver-tmp"
+    assert config["solving"]["solver"]["options"] == "gurobi-numeric-focus"
+    focus = config["solving"]["solver_options"]["gurobi-numeric-focus"]
+    assert focus["NumericFocus"] == 3
+    assert focus["BarConvTol"] == 1.0e-05
+    assert focus["FeasibilityTol"] == 0.0001
+    assert focus["OptimalityTol"] == 0.0001
+    assert focus["threads"] == 8
+    assert focus["Seed"] == 123
     scenarios = build_scenarios(2030, price=87.0)
     assert scenarios["2030-REF"] == {}
     assert scenarios["2030-PRICE"]["smac"]["exclude"] == []
     assert scenarios["2030-NO-SOLAR"]["smac"]["exclude"] == ["solar"]
+    assert scenarios["2030-NO-DAC"]["smac"]["exclude"] == ["dac"]
+    assert scenarios["2030-NO-BECCS"]["smac"]["exclude"] == ["beccs"]
+    assert scenarios["2030-NO-EFFICIENCY"]["smac"]["exclude"] == ["efficiency"]
+    assert scenarios["2030-NO-INDUSTRY"]["smac"]["exclude"] == ["industry"]
     removed = combined_removals()[0]
     block = scenarios[scenario_name(2030, removed)]
     assert "tmac" not in block
@@ -154,6 +167,81 @@ def test_reference_priced_figure(tmp_path, monkeypatch):
     figure_reference_priced(frame, 2030)
     path = tmp_path / "figure_reference_priced_2030.png"
     assert path.stat().st_size > 0
+
+
+def test_dac_and_beccs_freeze_only_their_own_links():
+    import pypsa
+
+    from smac.exclude import exclude_technology
+
+    network = pypsa.Network()
+    network.add("Bus", "electricity")
+    network.add("Bus", "co2")
+    network.add("Link", "dac", bus0="electricity", bus1="co2", carrier="DAC", p_nom=0, p_nom_min=0, p_nom_extendable=True, p_nom_max=20)
+    network.add("Link", "biomass", bus0="electricity", bus1="co2", carrier="solid biomass for industry CC", p_nom=2, p_nom_min=2, p_nom_extendable=True, p_nom_max=40)
+    network.add("Link", "gas", bus0="electricity", bus1="co2", carrier="gas for industry CC", p_nom=3, p_nom_min=3, p_nom_extendable=True, p_nom_max=30)
+    assert exclude_technology(network, "dac") == 1
+    assert not network.links.loc["dac", "p_nom_extendable"]
+    assert network.links.loc["biomass", "p_nom_extendable"]
+    assert exclude_technology(network, "beccs") == 1
+    assert not network.links.loc["biomass", "p_nom_extendable"]
+    assert network.links.loc["gas", "p_nom_extendable"]
+
+
+def test_efficiency_uses_2025_conversion_and_keeps_the_planning_year_cost():
+    import pypsa
+
+    from smac.performance import apply_reference_efficiencies
+
+    planning = pd.DataFrame(
+        {
+            "efficiency": {"electrolysis": 0.70, "decentral gas boiler": 0.99, "CCGT": 0.60},
+            "VOM": {"electrolysis": 0.0, "decentral gas boiler": 0.0, "CCGT": 2.0},
+        }
+    )
+    reference = pd.DataFrame(
+        {
+            "efficiency": {"electrolysis": 0.59, "decentral gas boiler": 0.975, "CCGT": 0.57},
+            "VOM": {"electrolysis": 0.0, "decentral gas boiler": 0.0, "CCGT": 2.0},
+        }
+    )
+    network = pypsa.Network()
+    network.add("Bus", "electricity")
+    network.add("Bus", "heat")
+    network.add("Bus", "hydrogen")
+    network.add("Link", "electrolysis", bus0="electricity", bus1="hydrogen", carrier="H2 Electrolysis", efficiency=0.70, capital_cost=100.0, p_nom_extendable=True)
+    network.add("Link", "boiler", bus0="electricity", bus1="heat", carrier="rural gas boiler", efficiency=0.99, capital_cost=99.0, p_nom_extendable=True)
+    network.add("Link", "pump", bus0="heat", bus1="electricity", carrier="urban central air-sourced heat pump", efficiency=0.30, capital_cost=50.0, p_nom_extendable=True)
+    network.add("Generator", "new", bus="electricity", carrier="CCGT", p_nom_extendable=True, efficiency=0.60, marginal_cost=2.0 + 40.0 / 0.60)
+    network.add("Generator", "old", bus="electricity", carrier="CCGT", p_nom_extendable=False, efficiency=0.40, marginal_cost=80.0)
+    changed = apply_reference_efficiencies(network, 2050, planning, reference)
+    assert changed == 3
+    assert network.links.at["electrolysis", "efficiency"] == 0.59
+    assert network.links.at["electrolysis", "capital_cost"] == 100.0
+    assert network.links.at["boiler", "efficiency"] == 0.975
+    assert math.isclose(network.links.at["boiler", "capital_cost"], 99.0 * 0.975 / 0.99)
+    assert network.links.at["pump", "efficiency"] == 0.30
+    assert network.generators.at["new", "efficiency"] == 0.57
+    assert network.generators.at["new", "marginal_cost"] == 2.0 + 40.0 / 0.57
+    assert network.generators.at["old", "efficiency"] == 0.40
+    assert network.generators.at["old", "marginal_cost"] == 80.0
+
+
+def test_industry_removal_scales_demand_to_today():
+    import pypsa
+
+    from smac.performance import apply_industry_demands
+
+    network = pypsa.Network()
+    network.set_snapshots(pd.date_range("2030-01-01", periods=2, freq="h"))
+    network.add("Bus", "electricity")
+    network.add("Load", "DE industry electricity", bus="electricity", carrier="industry electricity", p_set=10.0)
+    network.loads_t.p_set["DE industry electricity"] = [8.0, 12.0]
+    horizon = pd.DataFrame({"electricity": [20.0]}, index=["DE"])
+    today = pd.DataFrame({"electricity": [10.0]}, index=["DE"])
+    assert apply_industry_demands(network, horizon, today) == 1
+    assert network.loads.at["DE industry electricity", "p_set"] == 5.0
+    assert list(network.loads_t.p_set["DE industry electricity"]) == [4.0, 6.0]
 
 
 def test_carbon_price_readers_stay_on_the_enabled_study():

@@ -44,6 +44,7 @@ TECHNOLOGIES: dict[str, dict[str, tuple[str, ...]]] = {
     "co2": {"links": ("CO2 pipeline",)},
     # Building and district heat pumps. The carrier name contains "heat pump".
     "heatpumps": {"link_contains": ("heat pump",)},
+    "dac": {"links": ("DAC",)},
 }
 
 # When transmission stays available, each existing line may grow by half.
@@ -176,6 +177,21 @@ def allow_transmission_expansion(network) -> int:
     return opened
 
 
+def _beccs_rows(network) -> list:
+    """Biomass and biogas links that capture CO2. Fossil capture stays open."""
+    links = getattr(network, "links", None)
+    if links is None or len(links) == 0 or "carrier" not in links.columns:
+        return []
+    chosen = []
+    for name, carrier in links["carrier"].astype(str).items():
+        text = carrier.casefold()
+        captured = " cc" in text or text.endswith(" cc")
+        biomass = "biomass" in text or "biogas" in text or "bioliquid" in text
+        if captured and biomass:
+            chosen.append(name)
+    return chosen
+
+
 def _links_containing(network, fragments: tuple[str, ...]):
     links = getattr(network, "links", None)
     if links is None or len(links) == 0 or "carrier" not in links.columns or not fragments:
@@ -188,11 +204,42 @@ def _links_containing(network, fragments: tuple[str, ...]):
     return chosen
 
 
-def exclude_technology(network, name: str) -> int:
-    """Stop new investment in ``name``. Returns how many components were frozen."""
+def exclude_technology(network, name: str, planning_year: int | None = None, resource_dir=None) -> int:
+    """Stop new investment in ``name``. Returns how many components were changed."""
     key = str(name).strip().lower()
+    if key == "efficiency":
+        from smac.performance import apply_reference_efficiencies
+
+        if planning_year is None:
+            raise ValueError("Efficiency removal needs the planning year.")
+        changed = apply_reference_efficiencies(network, int(planning_year))
+        if changed == 0:
+            raise ValueError("No components found for technology 'efficiency'.")
+        return changed
+    if key == "industry":
+        from smac.performance import apply_industry_baseline
+
+        if planning_year is None or resource_dir is None:
+            raise ValueError("Industrial-efficiency removal needs the planning year and the run directory.")
+        changed = apply_industry_baseline(network, int(planning_year), resource_dir)
+        if changed == 0:
+            raise ValueError("No components found for technology 'industry'.")
+        return changed
+    if key == "beccs":
+        frozen = _freeze_rows(
+            network.links,
+            _beccs_rows(network),
+            "p_nom",
+            "p_nom_extendable",
+            "p_nom_max",
+            "p_nom_min",
+        )
+        if frozen == 0:
+            raise ValueError("No components found for technology 'beccs'.")
+        logger.info("Froze new investment on %s components for beccs. Existing capacity stays.", frozen)
+        return frozen
     if key not in TECHNOLOGIES:
-        known = ", ".join(sorted(TECHNOLOGIES))
+        known = ", ".join(sorted([*TECHNOLOGIES, "beccs", "efficiency", "industry"]))
         raise ValueError(f"Unknown technology {name!r}. Expected one of: {known}.")
 
     spec = TECHNOLOGIES[key]

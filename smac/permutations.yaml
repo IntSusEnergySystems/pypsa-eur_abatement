@@ -3,130 +3,255 @@ permutations:
 - permutation: 1
   order:
   - onwind
-  - hydrogen
-  - renovation
+  - beccs
+  - nuclear
+  - co2
   - solar
   - electrolysis
-  - nuclear
+  - hydrogen
   - transmission
-  - heatpumps
-  - co2
+  - renovation
+  - industry
+  - dac
   - offwind
+  - heatpumps
+  - efficiency
   - batteries
 - permutation: 2
   order:
-  - co2
-  - batteries
-  - transmission
-  - onwind
-  - electrolysis
-  - solar
   - offwind
-  - hydrogen
-  - renovation
-  - nuclear
+  - transmission
+  - co2
   - heatpumps
+  - dac
+  - batteries
+  - beccs
+  - hydrogen
+  - nuclear
+  - onwind
+  - solar
+  - electrolysis
+  - industry
+  - renovation
+  - efficiency
 - permutation: 3
   order:
-  - offwind
-  - renovation
-  - nuclear
-  - solar
   - electrolysis
-  - transmission
-  - heatpumps
+  - solar
+  - nuclear
+  - dac
+  - efficiency
   - batteries
+  - transmission
+  - renovation
+  - offwind
   - onwind
-  - hydrogen
+  - beccs
   - co2
+  - industry
+  - heatpumps
+  - hydrogen
 - permutation: 4
   order:
-  - batteries
-  - transmission
   - offwind
-  - heatpumps
-  - solar
-  - renovation
-  - onwind
   - co2
-  - nuclear
-  - electrolysis
+  - batteries
+  - solar
   - hydrogen
+  - heatpumps
+  - efficiency
+  - electrolysis
+  - industry
+  - renovation
+  - beccs
+  - dac
+  - transmission
+  - onwind
+  - nuclear
 - permutation: 5
   order:
-  - heatpumps
-  - transmission
-  - onwind
-  - batteries
-  - solar
-  - co2
-  - hydrogen
+  - industry
   - offwind
-  - electrolysis
-  - nuclear
   - renovation
+  - transmission
+  - beccs
+  - electrolysis
+  - efficiency
+  - solar
+  - nuclear
+  - heatpumps
+  - hydrogen
+  - onwind
+  - dac
+  - batteries
+  - co2
 - permutation: 6
   order:
-  - transmission
-  - offwind
-  - electrolysis
-  - renovation
-  - heatpumps
-  - batteries
-  - solar
-  - nuclear
   - co2
-  - hydrogen
+  - nuclear
+  - industry
+  - solar
+  - efficiency
+  - dac
+  - heatpumps
   - onwind
+  - hydrogen
+  - batteries
+  - offwind
+  - transmission
+  - beccs
+  - renovation
+  - electrolysis
 - permutation: 7
   order:
-  - nuclear
-  - onwind
-  - heatpumps
-  - co2
+  - efficiency
   - solar
-  - batteries
+  - transmission
+  - onwind
+  - dac
+  - heatpumps
+  - electrolysis
   - hydrogen
   - offwind
-  - transmission
+  - co2
+  - industry
+  - batteries
   - renovation
-  - electrolysis
+  - nuclear
+  - beccs
 - permutation: 8
   order:
-  - batteries
-  - co2
-  - solar
-  - heatpumps
-  - renovation
-  - hydrogen
-  - transmission
   - nuclear
+  - efficiency
   - offwind
   - electrolysis
+  - industry
+  - dac
+  - heatpumps
+  - batteries
+  - solar
+  - beccs
+  - transmission
   - onwind
+  - hydrogen
+  - renovation
+  - co2
 - permutation: 9
   order:
+  - electrolysis
+  - beccs
+  - industry
+  - hydrogen
   - offwind
+  - renovation
   - heatpumps
-  - transmission
+  - onwind
   - solar
   - batteries
   - co2
-  - electrolysis
-  - onwind
-  - renovation
+  - dac
+  - transmission
   - nuclear
-  - hydrogen
+  - efficiency
 - permutation: 10
   order:
-  - electrolysis
-  - heatpumps
-  - batteries
-  - offwind
-  - hydrogen
   - transmission
-  - renovation
-  - onwind
-  - nuclear
+  - batteries
+  - efficiency
+  - electrolysis
+  - beccs
+  - hydrogen
   - co2
+  - renovation
   - solar
+  - offwind
+  - heatpumps
+  - nuclear
+  - onwind
+  - industry
+  - dac
+- permutation: 11
+  order:
+  - batteries
+  - industry
+  - renovation
+  - solar
+  - offwind
+  - beccs
+  - nuclear
+  - heatpumps
+  - efficiency
+  - onwind
+  - hydrogen
+  - dac
+  - transmission
+  - electrolysis
+  - co2
+- permutation: 12
+  order:
+  - beccs
+  - onwind
+  - dac
+  - batteries
+  - renovation
+  - efficiency
+  - co2
+  - industry
+  - nuclear
+  - hydrogen
+  - heatpumps
+  - electrolysis
+  - transmission
+  - solar
+  - offwind
+- permutation: 13
+  order:
+  - nuclear
+  - offwind
+  - efficiency
+  - onwind
+  - transmission
+  - batteries
+  - electrolysis
+  - solar
+  - dac
+  - heatpumps
+  - renovation
+  - industry
+  - co2
+  - hydrogen
+  - beccs
+- permutation: 14
+  order:
+  - transmission
+  - dac
+  - batteries
+  - nuclear
+  - beccs
+  - industry
+  - efficiency
+  - onwind
+  - electrolysis
+  - co2
+  - heatpumps
+  - offwind
+  - solar
+  - hydrogen
+  - renovation
+- permutation: 15
+  order:
+  - beccs
+  - electrolysis
+  - renovation
+  - co2
+  - industry
+  - nuclear
+  - efficiency
+  - batteries
+  - transmission
+  - solar
+  - hydrogen
+  - onwind
+  - heatpumps
+  - offwind
+  - dac

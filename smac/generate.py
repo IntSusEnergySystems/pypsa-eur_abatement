@@ -34,6 +34,20 @@ from smac.common import (
 from smac.permutations import SEED, combined_removals, removal_orders
 from smac.price import read_shadow_price
 
+# Barrier, no crossover, loose tolerances. Both studies select this set.
+NUMERIC_FOCUS = {
+    "NumericFocus": 3,
+    "method": 2,
+    "crossover": 0,
+    "BarHomogeneous": 1,
+    "BarConvTol": 1.0e-05,
+    "FeasibilityTol": 0.0001,
+    "OptimalityTol": 0.0001,
+    "ObjScale": -0.5,
+    "threads": 8,
+    "Seed": 123,
+}
+
 
 def build_config(year: int) -> dict:
     return {
@@ -70,7 +84,8 @@ def build_config(year: int) -> dict:
                 "load_shedding": {"enable": True},
                 "model_kwargs": {"solver_dir": "resources/smac/solver-tmp"},
             },
-            "solver_options": {"gurobi-default": {"threads": 8}},
+            "solver": {"name": "gurobi", "options": "gurobi-numeric-focus"},
+            "solver_options": {"gurobi-numeric-focus": dict(NUMERIC_FOCUS)},
         },
         "smac": {"enable": True, "co2_price": None, "exclude": []},
         "data": {"costs": {"source": "archive", "version": TECHNOLOGY_DATA_VERSION}},
@@ -104,7 +119,7 @@ def carbon_price(year: int) -> float | None:
 
 
 def build_scenarios(year: int, price: float | None = None) -> dict:
-    """Reference, priced system, eleven exclusions and the combined removals."""
+    """Reference, priced system, fifteen exclusions and the combined removals."""
     scenarios = {reference_name(year): {}}
     scenarios[priced_name(year)] = _priced_block(None, price)
     for key, label, _title in EXCLUSIONS:
@@ -165,7 +180,7 @@ def write_year(year: int) -> None:
     header = (
         f"# Shapley abatement costs for planning year {year}.\n"
         "# The reference keeps the default PyPSA CO2 budget.\n"
-        "# The priced system, the eleven exclusions and the combined removals have no CO2 cap.\n"
+        "# The priced system, the fifteen exclusions and the combined removals have no CO2 cap.\n"
         "# New investment in the named technologies is frozen. Existing plants stay.\n"
         "# AC and DC lines may expand by 50% unless transmission is frozen.\n"
         f"{price_line}"

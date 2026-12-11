@@ -21,6 +21,18 @@ def test_the_ladder_starts_below_zero_and_does_not_touch_smac():
     assert config["cpac"]["enable"] is True
     assert config["run"]["prefix"] == "cpac"
     assert config["solving"]["options"]["model_kwargs"]["solver_dir"] == "resources/cpac/solver-tmp"
+    assert config["solving"]["solver"]["options"] == "gurobi-numeric-focus"
+    focus = config["solving"]["solver_options"]["gurobi-numeric-focus"]
+    assert focus["NumericFocus"] == 3
+    assert focus["method"] == 2
+    assert focus["crossover"] == 0
+    assert focus["BarHomogeneous"] == 1
+    assert focus["BarConvTol"] == 1.0e-05
+    assert focus["FeasibilityTol"] == 0.0001
+    assert focus["OptimalityTol"] == 0.0001
+    assert focus["ObjScale"] == -0.5
+    assert focus["threads"] == 8
+    assert focus["Seed"] == 123
     scenarios = build_scenarios(2030)
     assert "2030-CPAC-m50" in scenarios
     assert "2030-CPAC-0" in scenarios

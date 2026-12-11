@@ -6,7 +6,7 @@
 
 from __future__ import annotations
 
-# The eleven investment groups. The same colour is used for the technology,
+# The fifteen investment groups. The same colour is used for the technology,
 # its exclusion bar and its name on a horizon chart.
 TECHNOLOGY_COLORS = {
     "solar": "#eeca3b",
@@ -20,15 +20,17 @@ TECHNOLOGY_COLORS = {
     "hydrogen": "#b279a2",
     "co2": "#7a0177",
     "heatpumps": "#f58518",
+    "dac": "#f4a261",
+    "beccs": "#ae017e",
+    "efficiency": "#2b8cbe",
+    "industry": "#7b3294",
 }
 
-# Groups that are not one of the eleven, plus the two system runs.
+# Groups that are not one of the fifteen, plus the two system runs.
 GROUP_COLORS = {
     "Biomass": "#6b8f71",
     "Transport": "#637939",
     "Synthetic fuels": "#b15928",
-    "CO2 sequestration": "#ae017e",
-    "DAC": "#f4a261",
     "Oil": "#9c755f",
     "Oil refining": "#d8b365",
     "Gas": "#80b1d3",
@@ -54,6 +56,10 @@ _ALIASES = {
     "NO-HYDROGEN": "hydrogen",
     "NO-CO2": "co2",
     "NO-HEATPUMPS": "heatpumps",
+    "NO-DAC": "dac",
+    "NO-BECCS": "beccs",
+    "NO-EFFICIENCY": "efficiency",
+    "NO-INDUSTRY": "industry",
     "Solar": "solar",
     "Onshore wind": "onwind",
     "Offshore wind": "offwind",
@@ -66,7 +72,11 @@ _ALIASES = {
     "Hydrogen": "hydrogen",
     "Heat pumps": "heatpumps",
     "Grid": "transmission",
-    "BECCS": "CO2 sequestration",
+    "DAC": "dac",
+    "BECCS": "beccs",
+    "CO2 sequestration": "beccs",
+    "Efficiency": "efficiency",
+    "Industrial efficiency": "industry",
     "Oil boilers": "Oil",
     "Gas boilers": "Gas",
     "Networks": "transmission",

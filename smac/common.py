@@ -4,7 +4,7 @@
 
 """Paths, countries and scenario names for the Shapley study.
 
-The reference, the priced system and the eleven single exclusions belong to
+The reference, the priced system and the fifteen single exclusions belong to
 this study. Coalitions that freeze two or more technologies are solved here
 as well. A network that was already solved under the old ``results/tmac``
 prefix is still read, so those runs are not repeated.
@@ -65,6 +65,10 @@ EXCLUSIONS = (
     ("hydrogen", "NO-HYDROGEN", "No hydrogen network"),
     ("co2", "NO-CO2", "No CO2 network"),
     ("heatpumps", "NO-HEATPUMPS", "No heat pumps"),
+    ("dac", "NO-DAC", "No DAC"),
+    ("beccs", "NO-BECCS", "No BECCS"),
+    ("efficiency", "NO-EFFICIENCY", "No efficiency gains"),
+    ("industry", "NO-INDUSTRY", "No industrial efficiency"),
 )
 
 TECHNOLOGIES = tuple(key for key, _label, _title in EXCLUSIONS)
@@ -81,6 +85,10 @@ LABELS = {
     "hydrogen": "Hydrogen network",
     "co2": "CO2 network",
     "heatpumps": "Heat pumps",
+    "dac": "DAC",
+    "beccs": "BECCS",
+    "efficiency": "Efficiency",
+    "industry": "Industrial efficiency",
 }
 
 
@@ -97,7 +105,7 @@ def exclusion_name(year: int, label: str) -> str:
 
 
 def base_scenario_names(year: int) -> list[str]:
-    """Reference, priced system and the eleven single exclusions."""
+    """Reference, priced system and the fifteen single exclusions."""
     names = [reference_name(year), priced_name(year)]
     names.extend(exclusion_name(year, label) for _key, label, _title in EXCLUSIONS)
     return names

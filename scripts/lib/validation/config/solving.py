@@ -272,7 +272,7 @@ class _SolverConfig(BaseModel):
         description="Solver to use for optimisation problems in the workflow; e.g. clustering and linear optimal power flow.",
     )
     options: str = Field(
-        "gurobi-default", description="Link to specific parameter settings."
+        "gurobi-numeric-focus", description="Link to specific parameter settings."
     )
 
 

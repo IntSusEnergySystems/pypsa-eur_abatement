@@ -78,9 +78,21 @@ solving:
       enable: true
     model_kwargs:
       solver_dir: resources/cpac/solver-tmp
+  solver:
+    name: gurobi
+    options: gurobi-numeric-focus
   solver_options:
-    gurobi-default:
+    gurobi-numeric-focus:
+      NumericFocus: 3
+      method: 2
+      crossover: 0
+      BarHomogeneous: 1
+      BarConvTol: 1.0e-05
+      FeasibilityTol: 0.0001
+      OptimalityTol: 0.0001
+      ObjScale: -0.5
       threads: 8
+      Seed: 123
 data:
   costs:
     source: archive
