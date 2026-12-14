@@ -2,41 +2,33 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""Fifteen removal orders, shared by every SMAC planning year.
+"""Sixteen removal orders, shared by every SMAC planning year.
 
-Each order removes all fifteen technologies, one at a time. The orders are a
-fixed-seed sample. The same sample is used in 2030, 2040 and 2050.
+The orders are the Latin square ``L[row][step] = (row * 2) + step`` in
+GF(16), with modulus ``x^4 + x + 1``. Each technology is removed once at
+each step, from nothing else removed yet through everything else already
+removed. Orders share coalitions. A shared set is solved once, because cost
+and emissions depend only on which technologies are frozen. This square has
+172 coalitions plus the reference, and 256 marginals.
 """
 
 from __future__ import annotations
 
-import random
-
 from smac.common import TECHNOLOGIES
 
-SEED = 20260301
-PERMUTATION_COUNT = 15
+PERMUTATION_COUNT = 16
 
 
-def removal_orders(count: int = PERMUTATION_COUNT, seed: int = SEED) -> tuple[tuple[str, ...], ...]:
-    """Return ``count`` distinct permutations of the fifteen technologies."""
-    if count < 1:
-        raise ValueError("Select at least one permutation.")
-    pool = list(TECHNOLOGIES)
-    if count > _factorial(len(pool)):
-        raise ValueError(f"Only {_factorial(len(pool))} permutations exist.")
-    generator = random.Random(seed)
-    chosen: list[tuple[str, ...]] = []
-    seen: set[tuple[str, ...]] = set()
-    while len(chosen) < count:
-        order = pool[:]
-        generator.shuffle(order)
-        key = tuple(order)
-        if key in seen:
-            continue
-        seen.add(key)
-        chosen.append(key)
-    return tuple(chosen)
+def removal_orders() -> tuple[tuple[str, ...], ...]:
+    """Return the sixteen Latin-square removal orders."""
+    technologies = tuple(TECHNOLOGIES)
+    if len(technologies) != PERMUTATION_COUNT:
+        raise ValueError("The Latin square is built for sixteen technologies.")
+    orders = []
+    for row in range(PERMUTATION_COUNT):
+        symbols = tuple(_gf16_mul(row, 2) ^ column for column in range(PERMUTATION_COUNT))
+        orders.append(tuple(technologies[symbol] for symbol in symbols))
+    return tuple(orders)
 
 
 def coalitions(order: tuple[str, ...] | list[str]) -> list[frozenset[str]]:
@@ -67,8 +59,14 @@ def combined_removals(orders: tuple[tuple[str, ...], ...] | None = None) -> tupl
     return tuple(found)
 
 
-def _factorial(number: int) -> int:
-    value = 1
-    for item in range(2, number + 1):
-        value *= item
-    return value
+def _gf16_mul(left: int, right: int) -> int:
+    """Multiply in GF(16) with modulus ``x^4 + x + 1``."""
+    product = 0
+    while right:
+        if right & 1:
+            product ^= left
+        left <<= 1
+        if left & 0b10000:
+            left ^= 0b10011
+        right >>= 1
+    return product

@@ -1,6 +1,6 @@
 # Shapley abatement costs for planning year 2040.
 # The reference keeps the default PyPSA CO2 budget.
-# The priced system, the fifteen exclusions and the combined removals have no CO2 cap.
+# The priced system, the sixteen exclusions and the combined removals have no CO2 cap.
 # New investment in the named technologies is frozen. Existing plants stay.
 # AC and DC lines may expand by 50% unless transmission is frozen.
 # The carbon price is written after the reference solve.

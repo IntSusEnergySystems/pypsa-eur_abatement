@@ -71,6 +71,16 @@ def contributions(
     for technology in TECHNOLOGIES:
         samples = marginals[technology]
         if not samples:
+            rows.append(
+                {
+                    "technology": technology,
+                    "label": LABELS[technology],
+                    "phi_cost": math.nan,
+                    "phi_emissions_t": math.nan,
+                    "abatement_eur_per_t": math.nan,
+                    "permutations": 0,
+                }
+            )
             continue
         phi_cost = sum(item[0] for item in samples) / len(samples)
         phi_emissions = sum(item[1] for item in samples) / len(samples)

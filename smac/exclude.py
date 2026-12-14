@@ -225,6 +225,12 @@ def exclude_technology(network, name: str, planning_year: int | None = None, res
         if changed == 0:
             raise ValueError("No components found for technology 'industry'.")
         return changed
+    if key == "ev":
+        from smac.transport import apply_ice_vehicles
+
+        if planning_year is None:
+            raise ValueError("Electric-vehicle removal needs the planning year.")
+        return apply_ice_vehicles(network, int(planning_year))
     if key == "beccs":
         frozen = _freeze_rows(
             network.links,
@@ -239,7 +245,7 @@ def exclude_technology(network, name: str, planning_year: int | None = None, res
         logger.info("Froze new investment on %s components for beccs. Existing capacity stays.", frozen)
         return frozen
     if key not in TECHNOLOGIES:
-        known = ", ".join(sorted([*TECHNOLOGIES, "beccs", "efficiency", "industry"]))
+        known = ", ".join(sorted([*TECHNOLOGIES, "beccs", "efficiency", "industry", "ev"]))
         raise ValueError(f"Unknown technology {name!r}. Expected one of: {known}.")
 
     spec = TECHNOLOGIES[key]

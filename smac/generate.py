@@ -31,7 +31,7 @@ from smac.common import (
     scenario_name,
     scenario_path,
 )
-from smac.permutations import SEED, combined_removals, removal_orders
+from smac.permutations import combined_removals, removal_orders
 from smac.price import read_shadow_price
 
 # Barrier, no crossover, loose tolerances. Both studies select this set.
@@ -119,7 +119,7 @@ def carbon_price(year: int) -> float | None:
 
 
 def build_scenarios(year: int, price: float | None = None) -> dict:
-    """Reference, priced system, fifteen exclusions and the combined removals."""
+    """Reference, priced system, sixteen exclusions and the combined removals."""
     scenarios = {reference_name(year): {}}
     scenarios[priced_name(year)] = _priced_block(None, price)
     for key, label, _title in EXCLUSIONS:
@@ -180,7 +180,7 @@ def write_year(year: int) -> None:
     header = (
         f"# Shapley abatement costs for planning year {year}.\n"
         "# The reference keeps the default PyPSA CO2 budget.\n"
-        "# The priced system, the fifteen exclusions and the combined removals have no CO2 cap.\n"
+        "# The priced system, the sixteen exclusions and the combined removals have no CO2 cap.\n"
         "# New investment in the named technologies is frozen. Existing plants stay.\n"
         "# AC and DC lines may expand by 50% unless transmission is frozen.\n"
         f"{price_line}"
@@ -196,7 +196,7 @@ def write_orders() -> None:
     for index, order in enumerate(removal_orders(), start=1):
         rows.append({"permutation": index, "order": list(order)})
     path = SMAC_DIR / "permutations.yaml"
-    dump_yaml(path, {"seed": SEED, "permutations": rows})
+    dump_yaml(path, {"construction": "GF(16): (row * 2) + step", "permutations": rows})
     print(f"Wrote {path.name}.", flush=True)
 
 

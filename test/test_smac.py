@@ -13,14 +13,25 @@ from smac.permutations import PERMUTATION_COUNT, coalitions, combined_removals, 
 from smac.price import configured_co2_price
 
 
-def test_removal_orders_are_fifteen_full_permutations():
+def test_removal_orders_are_a_latin_square():
     orders = removal_orders()
-    assert len(orders) == PERMUTATION_COUNT == 15
-    assert len(set(orders)) == 15
-    assert {"dac", "beccs", "efficiency", "industry"}.issubset(TECHNOLOGIES)
+    assert len(orders) == PERMUTATION_COUNT == len(TECHNOLOGIES) == 16
+    assert len(set(orders)) == 16
+    assert {"dac", "beccs", "efficiency", "industry", "ev"}.issubset(TECHNOLOGIES)
+    columns = [set() for _ in TECHNOLOGIES]
+    coalitions_seen = {frozenset()}
+    marginals = set()
     for order in orders:
         assert sorted(order) == sorted(TECHNOLOGIES)
-        assert len(order) == 15
+        removed = set()
+        for step, technology in enumerate(order):
+            columns[step].add(technology)
+            marginals.add((technology, frozenset(removed)))
+            removed.add(technology)
+            coalitions_seen.add(frozenset(removed))
+    assert all(column == set(TECHNOLOGIES) for column in columns)
+    assert len(coalitions_seen) == 172
+    assert len(marginals) == 16 * 16
 
 
 def test_combined_removals_skip_the_single_exclusions():
@@ -37,8 +48,9 @@ def test_combined_removals_skip_the_single_exclusions():
                 singles.add(key)
             elif step < len(order):
                 intermediates.add(key)
-    assert singles
+    assert len(singles) == len(TECHNOLOGIES)
     assert all(len(item) == 1 for item in singles)
+    assert len(removals) + len(singles) + 1 == 172
     assert len(intermediates) <= PERMUTATION_COUNT * (len(TECHNOLOGIES) - 2)
     assert intermediates.issubset(set(removals))
     assert not singles.intersection(removals)
@@ -84,6 +96,25 @@ def test_contributions_average_the_removal_paths():
     assert list(coalitions(("solar", "batteries"))) == [full, solar, both]
 
 
+def test_contributions_include_every_technology():
+    costs = {}
+    emissions = {}
+    for order in removal_orders():
+        removed = frozenset()
+        costs[removed] = 0.0
+        emissions[removed] = 0.0
+        running = []
+        for technology in order:
+            running.append(technology)
+            removed = frozenset(running)
+            costs[removed] = float(len(removed))
+            emissions[removed] = float(len(removed))
+    frame = contributions(costs, emissions)
+    assert list(frame["technology"]) == list(TECHNOLOGIES)
+    assert set(frame["permutations"]) == {16}
+    assert len(frame) == 16
+
+
 def test_scenarios_cover_the_reference_and_the_coalitions():
     config = build_config(2030)
     assert "tmac" not in config
@@ -105,6 +136,7 @@ def test_scenarios_cover_the_reference_and_the_coalitions():
     assert scenarios["2030-NO-BECCS"]["smac"]["exclude"] == ["beccs"]
     assert scenarios["2030-NO-EFFICIENCY"]["smac"]["exclude"] == ["efficiency"]
     assert scenarios["2030-NO-INDUSTRY"]["smac"]["exclude"] == ["industry"]
+    assert scenarios["2030-NO-EV"]["smac"]["exclude"] == ["ev"]
     removed = combined_removals()[0]
     block = scenarios[scenario_name(2030, removed)]
     assert "tmac" not in block
@@ -227,6 +259,96 @@ def test_efficiency_uses_2025_conversion_and_keeps_the_planning_year_cost():
     assert network.generators.at["old", "marginal_cost"] == 80.0
 
 
+def test_efficiency_removal_uses_2025_values_on_every_conversion_port():
+    import pypsa
+
+    from smac.performance import apply_reference_efficiencies, read_cost_parameters
+
+    planning = read_cost_parameters(2030)
+    reference = read_cost_parameters(2025)
+    network = pypsa.Network()
+    network.add("Bus", "electricity")
+    network.add("Bus", "gas")
+    network.add("Bus", "heat")
+    ccgt = float(planning.at["CCGT", "efficiency"])
+    network.add(
+        "Link",
+        "ccgt",
+        bus0="gas",
+        bus1="electricity",
+        carrier="CCGT",
+        efficiency=ccgt,
+        capital_cost=100.0 * ccgt,
+        marginal_cost=3.0 * ccgt,
+    )
+    battery = float(planning.at["battery inverter", "efficiency"]) ** 0.5
+    network.add(
+        "Link",
+        "battery",
+        bus0="electricity",
+        bus1="electricity",
+        carrier="battery charger",
+        efficiency=battery,
+        capital_cost=50.0,
+    )
+    electrolysis = float(planning.at["electrolysis", "efficiency"])
+    network.add(
+        "Link",
+        "electrolysis",
+        bus0="electricity",
+        bus1="electricity",
+        carrier="H2 Electrolysis",
+        efficiency=electrolysis,
+        efficiency2=(0.84 - electrolysis) * 0.25,
+        capital_cost=80.0,
+    )
+    biomass = float(planning.at["electrobiofuels", "efficiency-biomass"])
+    hydrogen = float(planning.at["electrobiofuels", "efficiency-hydrogen"])
+    network.add(
+        "Link",
+        "electrobiofuels",
+        bus0="electricity",
+        bus1="electricity",
+        carrier="electrobiofuels",
+        efficiency=biomass,
+        efficiency2=-biomass / hydrogen,
+    )
+    network.add(
+        "Link",
+        "pump",
+        bus0="heat",
+        bus1="electricity",
+        carrier="rural air heat pump",
+        efficiency=1.0,
+        efficiency2=0.4,
+    )
+    network.add("Generator", "solar", bus="electricity", carrier="solar", efficiency=1.0, p_max_pu=0.2)
+    network.add("Generator", "onwind", bus="electricity", carrier="onwind", efficiency=1.0, p_max_pu=0.3)
+    network.add("Generator", "offwind", bus="electricity", carrier="offwind-ac", efficiency=1.0, p_max_pu=0.5)
+    apply_reference_efficiencies(network, 2030, planning, reference)
+
+    def close(value, target):
+        assert math.isclose(float(value), float(target), rel_tol=1e-6, abs_tol=1e-6)
+
+    close(network.links.at["ccgt", "efficiency"], reference.at["CCGT", "efficiency"])
+    close(network.links.at["ccgt", "capital_cost"], 100.0 * float(reference.at["CCGT", "efficiency"]))
+    close(network.links.at["ccgt", "marginal_cost"], 3.0 * float(reference.at["CCGT", "efficiency"]))
+    close(network.links.at["battery", "efficiency"], float(reference.at["battery inverter", "efficiency"]) ** 0.5)
+    assert network.links.at["battery", "capital_cost"] == 50.0
+    updated = float(reference.at["electrolysis", "efficiency"])
+    close(network.links.at["electrolysis", "efficiency"], updated)
+    close(network.links.at["electrolysis", "efficiency2"], (0.84 - updated) * 0.25)
+    assert network.links.at["electrolysis", "capital_cost"] == 80.0
+    revised_biomass = float(reference.at["electrobiofuels", "efficiency-biomass"])
+    revised_hydrogen = float(reference.at["electrobiofuels", "efficiency-hydrogen"])
+    close(network.links.at["electrobiofuels", "efficiency"], revised_biomass)
+    close(network.links.at["electrobiofuels", "efficiency2"], -revised_biomass / revised_hydrogen)
+    assert network.links.at["pump", "efficiency2"] == 0.4
+    assert network.generators.at["solar", "efficiency"] == 1.0
+    assert network.generators.at["onwind", "efficiency"] == 1.0
+    assert network.generators.at["offwind", "efficiency"] == 1.0
+
+
 def test_industry_removal_scales_demand_to_today():
     import pypsa
 
@@ -242,6 +364,83 @@ def test_industry_removal_scales_demand_to_today():
     assert apply_industry_demands(network, horizon, today) == 1
     assert network.loads.at["DE industry electricity", "p_set"] == 5.0
     assert list(network.loads_t.p_set["DE industry electricity"]) == [4.0, 6.0]
+
+
+def test_removing_electric_vehicles_moves_their_share_onto_combustion(monkeypatch):
+    import pypsa
+
+    import smac.transport as transport
+    from smac.exclude import exclude_technology
+
+    monkeypatch.setattr(
+        transport,
+        "transport_shares",
+        lambda year: {"ice": 0.8, "electric": 0.2, "fuel_cell": 0.0},
+    )
+    network = pypsa.Network()
+    network.set_snapshots(pd.date_range("2013-01-01", periods=2, freq="6h"))
+    network.add("Bus", "DE")
+    network.add("Bus", "DE EV battery")
+    network.add("Bus", "DE land transport oil", carrier="land transport oil")
+    network.add("Load", "DE land transport EV", bus="DE EV battery", carrier="land transport EV", p_set=0.0)
+    network.add("Load", "DE land transport oil", bus="DE land transport oil", carrier="land transport oil", p_set=0.0)
+    network.loads_t.p_set["DE land transport EV"] = [10.0, 20.0]
+    network.loads_t.p_set["DE land transport oil"] = [80.0, 40.0]
+    network.add("Link", "DE BEV charger", bus0="DE", bus1="DE EV battery", carrier="BEV charger", p_nom=5.0, p_nom_extendable=False)
+    network.add("Link", "DE V2G", bus0="DE EV battery", bus1="DE", carrier="V2G", p_nom=4.0, p_nom_extendable=False)
+    network.add("Store", "DE EV battery", bus="DE EV battery", carrier="EV battery", e_nom=9.0, e_nom_extendable=False)
+    network.add("Link", "pump", bus0="DE", bus1="DE", carrier="rural air heat pump", p_nom=3.0, p_nom_extendable=True)
+    exclude_technology(network, "ev", planning_year=2030)
+    assert list(network.loads_t.p_set["DE land transport oil"]) == [100.0, 50.0]
+    assert list(network.loads_t.p_set["DE land transport EV"]) == [0.0, 0.0]
+    assert network.links.at["DE BEV charger", "p_nom"] == 0.0
+    assert network.links.at["DE V2G", "p_nom"] == 0.0
+    assert bool(network.links.at["DE BEV charger", "p_nom_extendable"]) is False
+    assert network.stores.at["DE EV battery", "e_nom"] == 0.0
+    assert network.links.at["pump", "p_nom"] == 3.0
+
+
+def test_removing_electric_vehicles_builds_combustion_demand_when_the_share_is_zero(monkeypatch):
+    import pypsa
+
+    import smac.transport as transport
+    from smac.exclude import exclude_technology
+
+    monkeypatch.setattr(
+        transport,
+        "transport_shares",
+        lambda year: {"ice": 0.0, "electric": 1.0, "fuel_cell": 0.0},
+    )
+    index = pd.date_range("2013-01-01", periods=2, freq="h")
+    distance = pd.DataFrame({"DE": [16.0712, 32.1424]}, index=index)
+    temperature = pd.DataFrame({"DE": [17.0, 17.0]}, index=index)
+    monkeypatch.setattr(transport, "_transport_inputs", lambda nodes: (distance[nodes], temperature[nodes]))
+    network = pypsa.Network()
+    network.set_snapshots(index)
+    network.add("Bus", "DE")
+    network.add("Bus", "DE EV battery")
+    network.add("Bus", "EU oil", carrier="oil")
+    network.add("Bus", "co2 atmosphere")
+    network.add("Load", "DE land transport EV", bus="DE EV battery", carrier="land transport EV", p_set=0.0)
+    network.loads_t.p_set["DE land transport EV"] = [5.0, 5.0]
+    network.add(
+        "Link",
+        "DE agriculture machinery oil",
+        bus0="EU oil",
+        bus1="DE",
+        bus2="co2 atmosphere",
+        carrier="agriculture machinery oil",
+        efficiency2=0.2571,
+        p_nom_extendable=True,
+    )
+    network.add("Link", "DE BEV charger", bus0="DE", bus1="DE EV battery", carrier="BEV charger", p_nom=5.0)
+    exclude_technology(network, "ev", planning_year=2050)
+    assert "DE land transport oil" in network.loads.index
+    assert list(network.loads_t.p_set["DE land transport oil"]) == [1.0, 2.0]
+    assert list(network.loads_t.p_set["DE land transport EV"]) == [0.0, 0.0]
+    assert network.links.at["DE land transport oil", "bus0"] == "EU oil"
+    assert network.links.at["DE land transport oil", "efficiency2"] == 0.2571
+    assert network.links.at["DE BEV charger", "p_nom"] == 0.0
 
 
 def test_carbon_price_readers_stay_on_the_enabled_study():

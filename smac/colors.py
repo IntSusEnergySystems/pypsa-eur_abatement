@@ -6,7 +6,7 @@
 
 from __future__ import annotations
 
-# The fifteen investment groups. The same colour is used for the technology,
+# The sixteen investment groups. The same colour is used for the technology,
 # its exclusion bar and its name on a horizon chart.
 TECHNOLOGY_COLORS = {
     "solar": "#eeca3b",
@@ -24,9 +24,10 @@ TECHNOLOGY_COLORS = {
     "beccs": "#ae017e",
     "efficiency": "#2b8cbe",
     "industry": "#7b3294",
+    "ev": "#ce1256",
 }
 
-# Groups that are not one of the fifteen, plus the two system runs.
+# Groups that are not one of the sixteen, plus the two system runs.
 GROUP_COLORS = {
     "Biomass": "#6b8f71",
     "Transport": "#637939",
@@ -60,6 +61,9 @@ _ALIASES = {
     "NO-BECCS": "beccs",
     "NO-EFFICIENCY": "efficiency",
     "NO-INDUSTRY": "industry",
+    "NO-EV": "ev",
+    "Electric vehicles": "ev",
+    "EV": "ev",
     "Solar": "solar",
     "Onshore wind": "onwind",
     "Offshore wind": "offwind",

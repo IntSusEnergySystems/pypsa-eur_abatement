@@ -1,257 +1,290 @@
-seed: 20260301
+construction: 'GF(16): (row * 2) + step'
 permutations:
 - permutation: 1
   order:
-  - onwind
-  - beccs
-  - nuclear
-  - co2
   - solar
-  - electrolysis
-  - hydrogen
-  - transmission
-  - renovation
-  - industry
-  - dac
+  - onwind
   - offwind
-  - heatpumps
-  - efficiency
+  - nuclear
   - batteries
+  - electrolysis
+  - renovation
+  - transmission
+  - hydrogen
+  - co2
+  - heatpumps
+  - dac
+  - beccs
+  - efficiency
+  - industry
+  - ev
 - permutation: 2
   order:
   - offwind
+  - nuclear
+  - solar
+  - onwind
+  - renovation
   - transmission
-  - co2
+  - batteries
+  - electrolysis
   - heatpumps
   - dac
-  - batteries
-  - beccs
   - hydrogen
-  - nuclear
-  - onwind
-  - solar
-  - electrolysis
+  - co2
   - industry
-  - renovation
+  - ev
+  - beccs
   - efficiency
 - permutation: 3
   order:
-  - electrolysis
-  - solar
-  - nuclear
-  - dac
-  - efficiency
   - batteries
-  - transmission
+  - electrolysis
   - renovation
-  - offwind
+  - transmission
+  - solar
   - onwind
+  - offwind
+  - nuclear
   - beccs
-  - co2
+  - efficiency
   - industry
-  - heatpumps
+  - ev
   - hydrogen
+  - co2
+  - heatpumps
+  - dac
 - permutation: 4
   order:
-  - offwind
-  - co2
-  - batteries
-  - solar
-  - hydrogen
-  - heatpumps
-  - efficiency
-  - electrolysis
-  - industry
   - renovation
-  - beccs
-  - dac
   - transmission
-  - onwind
+  - batteries
+  - electrolysis
+  - offwind
   - nuclear
+  - solar
+  - onwind
+  - industry
+  - ev
+  - beccs
+  - efficiency
+  - heatpumps
+  - dac
+  - hydrogen
+  - co2
 - permutation: 5
   order:
+  - hydrogen
+  - co2
+  - heatpumps
+  - dac
+  - beccs
+  - efficiency
   - industry
+  - ev
+  - solar
+  - onwind
   - offwind
+  - nuclear
+  - batteries
+  - electrolysis
   - renovation
   - transmission
-  - beccs
-  - electrolysis
-  - efficiency
-  - solar
-  - nuclear
-  - heatpumps
-  - hydrogen
-  - onwind
-  - dac
-  - batteries
-  - co2
 - permutation: 6
   order:
-  - co2
-  - nuclear
-  - industry
-  - solar
-  - efficiency
-  - dac
   - heatpumps
-  - onwind
+  - dac
   - hydrogen
-  - batteries
-  - offwind
-  - transmission
+  - co2
+  - industry
+  - ev
   - beccs
+  - efficiency
+  - offwind
+  - nuclear
+  - solar
+  - onwind
   - renovation
+  - transmission
+  - batteries
   - electrolysis
 - permutation: 7
   order:
-  - efficiency
-  - solar
-  - transmission
-  - onwind
-  - dac
-  - heatpumps
-  - electrolysis
-  - hydrogen
-  - offwind
-  - co2
-  - industry
-  - batteries
-  - renovation
-  - nuclear
   - beccs
+  - efficiency
+  - industry
+  - ev
+  - hydrogen
+  - co2
+  - heatpumps
+  - dac
+  - batteries
+  - electrolysis
+  - renovation
+  - transmission
+  - solar
+  - onwind
+  - offwind
+  - nuclear
 - permutation: 8
   order:
-  - nuclear
-  - efficiency
-  - offwind
-  - electrolysis
   - industry
-  - dac
-  - heatpumps
-  - batteries
-  - solar
+  - ev
   - beccs
-  - transmission
-  - onwind
+  - efficiency
+  - heatpumps
+  - dac
   - hydrogen
-  - renovation
   - co2
+  - renovation
+  - transmission
+  - batteries
+  - electrolysis
+  - offwind
+  - nuclear
+  - solar
+  - onwind
 - permutation: 9
   order:
-  - electrolysis
-  - beccs
-  - industry
-  - hydrogen
+  - nuclear
   - offwind
-  - renovation
-  - heatpumps
   - onwind
   - solar
-  - batteries
-  - co2
-  - dac
   - transmission
-  - nuclear
+  - renovation
+  - electrolysis
+  - batteries
+  - dac
+  - heatpumps
+  - co2
+  - hydrogen
+  - ev
+  - industry
   - efficiency
+  - beccs
 - permutation: 10
   order:
-  - transmission
-  - batteries
-  - efficiency
-  - electrolysis
-  - beccs
-  - hydrogen
-  - co2
-  - renovation
-  - solar
-  - offwind
-  - heatpumps
-  - nuclear
   - onwind
-  - industry
+  - solar
+  - nuclear
+  - offwind
+  - electrolysis
+  - batteries
+  - transmission
+  - renovation
+  - co2
+  - hydrogen
   - dac
+  - heatpumps
+  - efficiency
+  - beccs
+  - ev
+  - industry
 - permutation: 11
   order:
-  - batteries
-  - industry
-  - renovation
-  - solar
-  - offwind
-  - beccs
-  - nuclear
-  - heatpumps
-  - efficiency
-  - onwind
-  - hydrogen
-  - dac
   - transmission
+  - renovation
   - electrolysis
+  - batteries
+  - nuclear
+  - offwind
+  - onwind
+  - solar
+  - ev
+  - industry
+  - efficiency
+  - beccs
+  - dac
+  - heatpumps
   - co2
+  - hydrogen
 - permutation: 12
   order:
-  - beccs
-  - onwind
-  - dac
-  - batteries
-  - renovation
-  - efficiency
-  - co2
-  - industry
-  - nuclear
-  - hydrogen
-  - heatpumps
   - electrolysis
+  - batteries
   - transmission
+  - renovation
+  - onwind
   - solar
+  - nuclear
   - offwind
+  - efficiency
+  - beccs
+  - ev
+  - industry
+  - co2
+  - hydrogen
+  - dac
+  - heatpumps
 - permutation: 13
   order:
-  - nuclear
-  - offwind
-  - efficiency
-  - onwind
-  - transmission
-  - batteries
-  - electrolysis
-  - solar
   - dac
   - heatpumps
-  - renovation
-  - industry
   - co2
   - hydrogen
+  - ev
+  - industry
+  - efficiency
   - beccs
+  - nuclear
+  - offwind
+  - onwind
+  - solar
+  - transmission
+  - renovation
+  - electrolysis
+  - batteries
 - permutation: 14
   order:
-  - transmission
-  - dac
-  - batteries
-  - nuclear
-  - beccs
-  - industry
-  - efficiency
-  - onwind
-  - electrolysis
   - co2
-  - heatpumps
-  - offwind
-  - solar
   - hydrogen
+  - dac
+  - heatpumps
+  - efficiency
+  - beccs
+  - ev
+  - industry
+  - onwind
+  - solar
+  - nuclear
+  - offwind
+  - electrolysis
+  - batteries
+  - transmission
   - renovation
 - permutation: 15
   order:
-  - beccs
-  - electrolysis
-  - renovation
-  - co2
+  - ev
   - industry
-  - nuclear
   - efficiency
+  - beccs
+  - dac
+  - heatpumps
+  - co2
+  - hydrogen
+  - transmission
+  - renovation
+  - electrolysis
+  - batteries
+  - nuclear
+  - offwind
+  - onwind
+  - solar
+- permutation: 16
+  order:
+  - efficiency
+  - beccs
+  - ev
+  - industry
+  - co2
+  - hydrogen
+  - dac
+  - heatpumps
+  - electrolysis
   - batteries
   - transmission
-  - solar
-  - hydrogen
+  - renovation
   - onwind
-  - heatpumps
+  - solar
+  - nuclear
   - offwind
-  - dac

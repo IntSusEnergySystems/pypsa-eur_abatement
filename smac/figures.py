@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 import pandas as pd
 
-from smac.common import RESULTS_DIR, TECHNOLOGIES
+from smac.common import LABELS, RESULTS_DIR, TECHNOLOGIES
 from smac.permutations import removal_orders
 from smac.colors import TECHNOLOGY_COLORS as COLORS
 
@@ -36,6 +36,7 @@ _SHORT = {
     "beccs": "BECCS",
     "efficiency": "Efficiency",
     "industry": "Industry",
+    "ev": "EVs",
 }
 
 
@@ -46,10 +47,10 @@ def figure_method() -> None:
     axis.set_xlim(0, 12)
     axis.set_ylim(0, 10)
     steps = (
-        (0.3, "All fifteen\navailable"),
-        (3.3, "Fourteen\navailable"),
+        (0.3, "All sixteen\navailable"),
+        (3.3, "Fifteen\navailable"),
         (6.3, "Fewer still\navailable"),
-        (9.3, "None of the fifteen\navailable"),
+        (9.3, "None of the sixteen\navailable"),
     )
     for left, text in steps:
         _box(axis, left, 7.15, 2.4, 1.45, text, "#f4f1ea")
@@ -64,13 +65,13 @@ def figure_method() -> None:
         va="center",
         fontsize=9,
     )
-    _box(axis, 0.3, 4.15, 3.6, 1.7, "φC\naverage of the fifteen ΔC\npositive: lower resource cost", "#f7e7c1")
-    _box(axis, 4.2, 4.15, 3.6, 1.7, "φE\naverage of the fifteen ΔE\npositive: lower emissions", "#d9ead3")
+    _box(axis, 0.3, 4.15, 3.6, 1.7, "φC\naverage of the sixteen ΔC\npositive: lower resource cost", "#f7e7c1")
+    _box(axis, 4.2, 4.15, 3.6, 1.7, "φE\naverage of the sixteen ΔE\npositive: lower emissions", "#d9ead3")
     _box(axis, 8.1, 4.15, 3.6, 1.7, "Abatement cost\n−φC / φE\nnegative: cuts emissions\nand saves cost", "#d6e3f0")
     _box(axis, 0.3, 0.85, 3.6, 1.9, "Nothing frozen\nTMAC priced run\nread, not solved again", "#eeeeee")
     _box(axis, 4.2, 0.85, 3.6, 1.9, "One technology frozen\nTMAC exclusion\nread, not solved again", "#eeeeee")
     _box(axis, 8.1, 0.85, 3.6, 1.9, "Two or more frozen\nSMAC solve\nnew investment only", "#eeeeee")
-    figure.suptitle("Shapley abatement cost: one removal order, then the average of fifteen", fontsize=13)
+    figure.suptitle("Shapley abatement cost: one removal order, then the average of sixteen", fontsize=13)
     figure.tight_layout()
     _save(figure, "figure_method.png")
 
@@ -85,7 +86,15 @@ def figure_removal_orders() -> None:
             axis.add_patch(
                 plt.Rectangle((column, row), 1, 1, facecolor=COLORS[technology], edgecolor="white", linewidth=2)
             )
-            axis.text(column + 0.5, row + 0.5, _SHORT[technology], ha="center", va="center", fontsize=6.5)
+            axis.text(
+                column + 0.5,
+                row + 0.5,
+                _SHORT[technology],
+                ha="center",
+                va="center",
+                fontsize=6.5,
+                color=_ink(COLORS[technology]),
+            )
     axis.set_xlim(0, width)
     axis.set_ylim(0, len(orders))
     axis.invert_yaxis()
@@ -187,7 +196,7 @@ def figure_reference_priced(frame: pd.DataFrame, year: int) -> None:
 
 
 def figure_year(frame: pd.DataFrame, year: int) -> None:
-    """Abatement cost, the two contributions, the five marginals, and their sum."""
+    """Abatement cost, the two contributions, every removal-order marginal, and their sum."""
     _abatement_bars(frame, year)
     figure_macc_blocks(frame, year)
     _contribution_bars(frame, year)
@@ -200,8 +209,8 @@ def figure_year(frame: pd.DataFrame, year: int) -> None:
 def figure_horizons(frame: pd.DataFrame) -> None:
     """Grouped bars of the Shapley abatement cost across the solved years."""
     years = [int(year) for year in frame["year"].drop_duplicates()]
-    technologies = list(dict.fromkeys(frame["technology"]))
-    labels = list(dict.fromkeys(frame["label"]))
+    technologies = list(TECHNOLOGIES)
+    labels = [LABELS[key] for key in technologies]
     figure, axis = plt.subplots(figsize=(10, 5.2))
     width = 0.8 / max(len(years), 1)
     for index, year in enumerate(years):
@@ -387,7 +396,7 @@ def _abatement_bars(frame: pd.DataFrame, year: int) -> None:
 
 def _contribution_bars(frame: pd.DataFrame, year: int) -> None:
     """The two averages before they are turned into a ratio."""
-    ordered = frame.set_index("technology").loc[list(TECHNOLOGIES)].reset_index()
+    ordered = frame.set_index("technology").reindex(list(TECHNOLOGIES)).reset_index()
     labels = [_SHORT[key] for key in ordered["technology"]]
     figure, axes = plt.subplots(1, 2, figsize=(11.2, 4.8))
     axes[0].barh(labels, ordered["phi_cost"] / 1e9, color=[COLORS[key] for key in ordered["technology"]])
@@ -435,7 +444,7 @@ def _marginal_spread(marginals: pd.DataFrame, year: int) -> None:
 
 def _additivity(frame: pd.DataFrame, year: int) -> None:
     """Each contribution is one step from the priced system to the fully restricted system."""
-    chosen = frame.set_index("technology").loc[list(TECHNOLOGIES)]
+    chosen = frame.set_index("technology").reindex(list(TECHNOLOGIES))
     figure, axes = plt.subplots(1, 2, figsize=(11.2, 4.8))
     _waterfall(axes[0], chosen["phi_cost"] / 1e9, "Cost (billion EUR/year)")
     _waterfall(axes[1], chosen["phi_emissions_t"] / 1e6, "Emissions (Mt/year)")
